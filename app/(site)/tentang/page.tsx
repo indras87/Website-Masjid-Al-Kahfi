@@ -126,10 +126,10 @@ function PengurusCard({ p, priority = false }: { p: Pengurus; priority?: boolean
   const label = p.jabatan || p.subBidang || "Anggota";
 
   return (
-    <div className="bg-white rounded-xl p-4 text-center shadow-sm border border-gold-100 hover:shadow-md transition">
-      <div className="w-20 h-20 relative mx-auto mb-3 rounded-full overflow-hidden border-2 border-gold-500 bg-gray-50">
+    <div className="bg-white rounded-xl overflow-hidden text-center shadow-sm border border-gold-100 hover:shadow-md transition">
+      <div className="relative w-full aspect-[4/5] bg-gray-50">
         {imgError ? (
-          <div className="w-full h-full flex items-center justify-center bg-emerald-900 text-gold-300 font-bold text-xl">
+          <div className="w-full h-full flex items-center justify-center bg-emerald-900 text-gold-300 font-bold text-2xl">
             {initials}
           </div>
         ) : (
@@ -137,16 +137,18 @@ function PengurusCard({ p, priority = false }: { p: Pengurus; priority?: boolean
             src={p.foto}
             alt={p.nama}
             fill
-            sizes="80px"
+            sizes="(max-width: 640px) 50vw, 200px"
             priority={priority}
-            className="object-cover"
+            className="object-cover object-top"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
           />
         )}
       </div>
-      <h4 className="font-bold text-emerald-950 text-sm leading-tight">{p.nama}</h4>
-      <p className="text-[10px] text-gold-600 font-semibold uppercase mt-1">{label}</p>
+      <div className="px-3 py-2.5">
+        <h4 className="font-bold text-emerald-950 text-sm leading-tight">{p.nama}</h4>
+        <p className="text-[10px] text-gold-600 font-semibold uppercase mt-1">{label}</p>
+      </div>
     </div>
   );
 }
@@ -163,10 +165,10 @@ function KoordinatorCard({ p }: { p: Pengurus }) {
     .toUpperCase();
 
   return (
-    <div className="bg-white rounded-xl p-4 text-center shadow-md border-2 border-gold-400 w-full max-w-xs">
-      <div className="w-16 h-16 relative mx-auto mb-3 rounded-full overflow-hidden border-2 border-gold-500 bg-gray-50">
+    <div className="bg-white rounded-xl p-5 shadow-md border-2 border-gold-400 w-full max-w-md flex items-center gap-5 text-left">
+      <div className="relative w-32 h-40 shrink-0 rounded-lg overflow-hidden bg-gray-50">
         {imgError ? (
-          <div className="w-full h-full flex items-center justify-center bg-emerald-900 text-gold-300 font-bold text-lg">
+          <div className="w-full h-full flex items-center justify-center bg-emerald-900 text-gold-300 font-bold text-3xl">
             {initials}
           </div>
         ) : (
@@ -174,15 +176,17 @@ function KoordinatorCard({ p }: { p: Pengurus }) {
             src={p.foto}
             alt={p.nama}
             fill
-            sizes="64px"
-            className="object-cover"
+            sizes="128px"
+            className="object-cover object-top"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
           />
         )}
       </div>
-      <p className="text-[10px] text-gold-600 font-bold uppercase">Koordinator Bidang</p>
-      <h4 className="font-bold text-emerald-950 text-sm">{p.nama}</h4>
+      <div className="text-center flex-1">
+        <p className="text-[11px] text-gold-600 font-bold uppercase">Koordinator Bidang</p>
+        <h4 className="font-bold text-emerald-950 text-lg mt-1">{p.nama}</h4>
+      </div>
     </div>
   );
 }
