@@ -95,6 +95,7 @@ export function LayoutHeader({
         { id: "tabungan-qurban", label: "Tabungan Qurban" },
       ],
     },
+    { id: "games", label: "Games" },
   ];
 
   /** Grup dropdown yang sedang terbuka (dipakai desktop & mobile). */
