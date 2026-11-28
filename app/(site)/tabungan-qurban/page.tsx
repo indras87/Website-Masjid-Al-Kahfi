@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Coins, User, Users, MapPin, Phone, Landmark, CreditCard, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { User, Users, MapPin, Phone, Landmark, CreditCard, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import Image from "next/image";
 
 type FormState = {
   namaPeserta: string;
@@ -106,17 +107,24 @@ export default function TabunganQurbanPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white">
       {/* Hero */}
-      <section className="bg-emerald-900 text-white py-16">
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-400/20 mb-4">
-            <Coins className="w-8 h-8 text-amber-300" />
+      <section className="bg-emerald-900 text-white py-16 overflow-hidden">
+        <div className="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center gap-8">
+          <div className="text-center md:text-left flex-1">
+            <h1 className="text-3xl md:text-4xl font-bold mb-3">Tabungan Qurban</h1>
+            <p className="text-gold-300 md:max-w-xl">
+              Niatkan qurban dengan menabung bertahap. Daftarkan diri Anda beserta nama-nama
+              shohibul qurban yang akan ditabungkan, lalu setoran dapat dilakukan bertahap
+              melalui sekretariat DKM hingga memenuhi nilai qurban pada periode yang dipilih.
+            </p>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">Tabungan Qurban</h1>
-          <p className="text-emerald-100 max-w-2xl mx-auto">
-            Niatkan qurban dengan menabung bertahap. Daftarkan diri Anda beserta nama-nama
-            shohibul qurban yang akan ditabungkan, lalu setoran dapat dilakukan bertahap
-            melalui sekretariat DKM hingga memenuhi nilai qurban pada periode yang dipilih.
-          </p>
+          <Image
+            src="/qurban-illustration-t.png"
+            alt="Ilustrasi sapi dan kambing qurban"
+            width={320}
+            height={320}
+            priority
+            className="w-40 md:w-64 h-auto shrink-0"
+          />
         </div>
       </section>
 
