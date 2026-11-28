@@ -12,6 +12,7 @@ import {
   HandCoins,
   ArrowRight,
   ChevronRight,
+  ChevronDown,
   Settings,
   CheckCircle2,
   History as HistoryIcon,
@@ -72,17 +73,33 @@ export function LayoutHeader({
     };
   }, []);
 
-  const navLinks = [
+  type NavChild = { id: string; label: string };
+  type NavLink = NavChild & { children?: NavChild[] };
+
+  const navLinks: NavLink[] = [
     { id: "beranda", label: "Beranda" },
     { id: "tentang", label: "Tentang" },
     { id: "jadwal-sholat", label: "Jadwal Sholat" },
     { id: "kegiatan", label: "Kegiatan" },
     { id: "berita", label: "Berita" },
     { id: "galeri", label: "Galeri" },
-    { id: "campaign", label: "Campaign" },
     { id: "kontak", label: "Kontak" },
-    { id: "donatur-tetap", label: "Donatur Tetap" },
+    {
+      id: "donasi",
+      label: "Donasi",
+      children: [
+        { id: "campaign", label: "Campaign" },
+        { id: "donasi", label: "Donasi & Infaq" },
+        { id: "donatur-tetap", label: "Donatur Tetap" },
+        { id: "tabungan-qurban", label: "Tabungan Qurban" },
+      ],
+    },
   ];
+
+  /** Grup dropdown yang sedang terbuka (dipakai desktop & mobile). */
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  /** Grup yang aktif berdasarkan tab aktif, untuk menyorot parent sub-menu. */
+  const activeGroup = navLinks.find((l) => l.children?.some((c) => c.id === activeTab))?.id;
 
   return (
     <>
@@ -129,15 +146,50 @@ export function LayoutHeader({
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center space-x-1">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => onNav(link.id)}
-                  className={`px-3 py-2 rounded-md text-sm font-semibold transition duration-150 ${activeTab === link.id ? "text-gold-500 border-b-2 border-gold-500" : "text-gray-600 hover:text-gold-600"}`}
-                >
-                  {link.label}
-                </button>
-              ))}
+              {navLinks.map((link) =>
+                link.children ? (
+                  <div key={link.id} className="relative">
+                    <button
+                      onClick={() => setOpenGroup(openGroup === link.id ? null : link.id)}
+                      className={`px-3 py-2 rounded-md text-sm font-semibold transition duration-150 flex items-center gap-1 ${activeGroup === link.id ? "text-gold-500 border-b-2 border-gold-500" : "text-gray-600 hover:text-gold-600"}`}
+                    >
+                      {link.label}
+                      <ChevronDown size={14} className={`transition-transform ${openGroup === link.id ? "rotate-180" : ""}`} />
+                    </button>
+                    <AnimatePresence>
+                      {openGroup === link.id && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 8 }}
+                          className="absolute left-0 top-full mt-2 w-56 bg-white rounded-lg shadow-xl border border-gold-100 py-2 z-50"
+                        >
+                          {link.children.map((child) => (
+                            <button
+                              key={child.id}
+                              onClick={() => {
+                                onNav(child.id);
+                                setOpenGroup(null);
+                              }}
+                              className={`block w-full text-left px-4 py-2.5 text-sm font-semibold ${activeTab === child.id ? "bg-gold-50 text-gold-600" : "text-gray-700 hover:bg-gold-50 hover:text-gold-600"}`}
+                            >
+                              {child.label}
+                            </button>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <button
+                    key={link.id}
+                    onClick={() => onNav(link.id)}
+                    className={`px-3 py-2 rounded-md text-sm font-semibold transition duration-150 ${activeTab === link.id ? "text-gold-500 border-b-2 border-gold-500" : "text-gray-600 hover:text-gold-600"}`}
+                  >
+                    {link.label}
+                  </button>
+                )
+              )}
               <button
                 onClick={() => onNav("donasi")}
                 className="ml-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow-md hover:shadow-lg hover:from-gold-600 hover:to-gold-700 transition transform hover:-translate-y-0.5 flex items-center gap-2"
@@ -168,18 +220,56 @@ export function LayoutHeader({
               className="lg:hidden bg-white border-t border-gold-100 px-4 shadow-inner overflow-hidden"
             >
               <div className="py-3 flex flex-col space-y-2">
-                {navLinks.map((link) => (
-                  <button
-                    key={link.id}
-                    onClick={() => {
-                      onNav(link.id);
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`block text-left px-4 py-2.5 rounded-md text-base font-semibold ${activeTab === link.id ? "bg-gold-50 text-gold-600" : "text-emerald-950 hover:bg-gold-50"}`}
-                  >
-                    {link.label}
-                  </button>
-                ))}
+                {navLinks.map((link) =>
+                  link.children ? (
+                    <div key={link.id}>
+                      <button
+                        onClick={() => setOpenGroup(openGroup === link.id ? null : link.id)}
+                        className={`w-full flex items-center justify-between px-4 py-2.5 rounded-md text-base font-semibold ${activeGroup === link.id ? "bg-gold-50 text-gold-600" : "text-emerald-950 hover:bg-gold-50"}`}
+                      >
+                        {link.label}
+                        <ChevronDown size={16} className={`transition-transform ${openGroup === link.id ? "rotate-180" : ""}`} />
+                      </button>
+                      <AnimatePresence>
+                        {openGroup === link.id && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="pl-4 flex flex-col space-y-1 mt-1">
+                              {link.children.map((child) => (
+                                <button
+                                  key={child.id}
+                                  onClick={() => {
+                                    onNav(child.id);
+                                    setIsMobileMenuOpen(false);
+                                    setOpenGroup(null);
+                                  }}
+                                  className={`block text-left px-4 py-2 rounded-md text-sm font-semibold ${activeTab === child.id ? "bg-gold-50 text-gold-600" : "text-gray-700 hover:bg-gold-50"}`}
+                                >
+                                  {child.label}
+                                </button>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  ) : (
+                    <button
+                      key={link.id}
+                      onClick={() => {
+                        onNav(link.id);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className={`block text-left px-4 py-2.5 rounded-md text-base font-semibold ${activeTab === link.id ? "bg-gold-50 text-gold-600" : "text-emerald-950 hover:bg-gold-50"}`}
+                    >
+                      {link.label}
+                    </button>
+                  )
+                )}
                 <button
                   onClick={() => {
                     onNav("donasi");

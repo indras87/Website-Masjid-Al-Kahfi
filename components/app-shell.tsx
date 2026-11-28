@@ -6,18 +6,6 @@ import { Footer } from "@/components/layout-footer";
 import { ThemeSettings } from "@/components/layout-theme";
 import { usePathname, useRouter } from "next/navigation";
 
-const navLinks = [
-  { id: "beranda", label: "Beranda" },
-  { id: "tentang", label: "Tentang" },
-  { id: "jadwal-sholat", label: "Jadwal Sholat" },
-  { id: "kegiatan", label: "Kegiatan" },
-  { id: "berita", label: "Berita" },
-  { id: "galeri", label: "Galeri" },
-  { id: "campaign", label: "Campaign" },
-  { id: "kontak", label: "Kontak" },
-  { id: "donatur-tetap", label: "Donatur Tetap" },
-];
-
 /** Kerangka utama situs publik yang menyusun header, footer, dan pengaturan tema. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
