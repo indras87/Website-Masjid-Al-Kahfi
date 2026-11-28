@@ -80,6 +80,7 @@ export function LayoutHeader({
     { id: "beranda", label: "Beranda" },
     { id: "tentang", label: "Tentang" },
     { id: "jadwal-sholat", label: "Jadwal Sholat" },
+    { id: "alquran", label: "Al-Qur'an" },
     { id: "kegiatan", label: "Kegiatan" },
     { id: "berita", label: "Berita" },
     { id: "galeri", label: "Galeri" },
