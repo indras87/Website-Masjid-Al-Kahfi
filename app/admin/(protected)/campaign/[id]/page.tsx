@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonDetail } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Plus, Edit, Trash2, Save, X, Sparkles, Users, MessageCircle } from "lucide-react";
@@ -242,10 +243,7 @@ export default function CampaignDetailAdminPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-gray-500">
-        <div className="inline-block w-8 h-8 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
-        <p className="mt-4">Memuat campaign...</p>
-      </div>
+      <div className="p-6 max-w-4xl"><SkeletonDetail /></div>
     );
   }
 

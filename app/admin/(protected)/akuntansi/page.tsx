@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, SkeletonRows } from "@/components/skeleton";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Wallet, Settings2 } from "lucide-react";
@@ -118,7 +119,12 @@ export default function AkuntansiOverviewPage() {
       {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
 
       {loading ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500">Memuat data...</div>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
+          </div>
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden"><SkeletonRows rows={4} /></div>
+        </div>
       ) : (
         <>
           {ringkasan && (

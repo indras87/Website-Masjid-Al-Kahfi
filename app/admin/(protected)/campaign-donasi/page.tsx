@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonRows } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, Filter, MessageCircle, CheckCircle2, XCircle, Trash2, Plus, X } from "lucide-react";
@@ -292,7 +293,7 @@ export default function CampaignDonasiAdminPage() {
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-gray-500">Memuat data...</div>
+          <SkeletonRows rows={5} />
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center text-gray-500">
             {search || statusFilter !== "menunggu" ? "Tidak ada data yang cocok." : "Tidak ada donasi yang menunggu verifikasi."}

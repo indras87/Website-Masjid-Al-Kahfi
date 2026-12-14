@@ -43,7 +43,7 @@ Sekaligus: kartu **"Simulasi Timer Iqomah"** palsu di `/jadwal-sholat` diganti h
 
 | Aksi | File | Isi |
 |---|---|---|
-| Modify | `lib/prayer-times.ts` | Konstanta iqomah, `computeTvPhase`, `formatHijri`, `formatCountdown` |
+| Modify | `lib/prayer-times.ts` | Konstanta iqomah, `computeTvPhase`, ~~`formatHijri`~~ (sudah ada, lihat catatan Langkah 1), `formatCountdown` |
 | Modify | `hooks/use-prayer-times.ts` | Opsi `{ gps: false }` |
 | Create | `app/tv/page.tsx` | Halaman TV (di luar grup `(site)` → tanpa header/footer) |
 | Modify | `app/(site)/jadwal-sholat/page.tsx` | Ganti simulasi iqomah + tombol "Buka Mode TV" |
@@ -54,6 +54,8 @@ Sekaligus: kartu **"Simulasi Timer Iqomah"** palsu di `/jadwal-sholat` diganti h
 ## 4. Langkah implementasi
 
 ### Langkah 1 — Logika murni di `lib/prayer-times.ts`
+
+> **Pembaruan 2026-12-14:** `HIJRI_OFFSET_DAYS` dan `formatHijri` **sudah ada** di `lib/prayer-times.ts` (ditambahkan saat `PLAN-JSB` dikerjakan lebih dulu, commit `eb71743`; kode sama dengan blok di bawah). **Jangan menambahkannya lagi** — cukup tambahkan `computeTvPhase`, konstanta iqomah, dan `formatCountdown`. Halaman `app/(site)/jadwal-sholat/page.tsx` juga sudah berubah: sudah punya state `hijri` dan bagian "Jadwal Lengkap" (tab sebulan/imsakiyah); pakai state `now` dari plan ini untuk tanggal Hijriah bila sudah ada, tanpa menduplikasi.
 
 Tambahkan di **akhir** file (file ini sengaja tanpa React/browser agar bisa di-unit-test):
 
@@ -137,7 +139,7 @@ export function formatHijri(date: Date, offsetDays: number = HIJRI_OFFSET_DAYS):
 
 ### Langkah 2 — Test logika (`test/lib/prayer-times.test.ts`)
 
-Tambahkan import `computeTvPhase`, `formatCountdown`, `formatHijri` ke import yang sudah ada, lalu tambahkan test berikut. Semua nilai sudah dihitung manual dan diverifikasi.
+Tambahkan import `computeTvPhase`, `formatCountdown` (dan `formatHijri` **hanya jika belum ada** — sudah diimpor oleh test `formatHijri` dari PLAN-JSB) ke import yang sudah ada, lalu tambahkan test berikut. Test `formatHijri` pertama dari blok ini sudah ada di `test/lib/prayer-times.test.ts`; lewati agar tidak duplikat. Semua nilai sudah dihitung manual dan diverifikasi.
 
 ```ts
 const T = { subuh: '04:00', terbit: '05:20', dzuhur: '11:40', ashar: '15:00', maghrib: '17:50', isya: '19:05' };

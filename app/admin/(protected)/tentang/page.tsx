@@ -1,5 +1,6 @@
 'use client';
 
+import { SkeletonRows } from "@/components/skeleton";
 import React, { useState, useEffect } from 'react';
 import {
   Plus, Pencil, Trash2, Save, Users, Eye, Target, Sparkles,
@@ -368,10 +369,7 @@ export default function AdminTentang() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center flex flex-col items-center gap-2 text-gray-400 bg-white rounded-2xl border border-gray-100 shadow-sm">
-          <Loader2 className="animate-spin text-emerald-600" size={36} />
-          <p className="text-sm font-medium">Memuat data...</p>
-        </div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"><SkeletonRows rows={6} /></div>
       ) : (
         <>
           {/* ========================================================= */}

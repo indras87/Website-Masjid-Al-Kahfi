@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonDetail } from "@/components/skeleton";
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Share2, Copy, MessageCircle, Twitter, Facebook, ArrowLeft, X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -104,9 +105,7 @@ export default function BeritaDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-950"></div>
-      </div>
+      <div className="max-w-4xl mx-auto px-4 pt-8 pb-16 min-h-screen"><SkeletonDetail /></div>
     );
   }
 

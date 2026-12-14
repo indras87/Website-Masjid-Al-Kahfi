@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonTable } from "@/components/skeleton";
 import React, { useEffect, useState } from "react";
 import { JadwalTabel } from "@/components/jadwal-tabel";
 import { aladhanBulananUrl, mapAladhanCalendarDay, formatHijri, tanggalKeDate, type JadwalHarian } from "@/lib/prayer-times";
@@ -53,7 +54,7 @@ export function JadwalBulananView() {
           <button type="button" onClick={() => setCoba((n) => n + 1)} className="underline font-semibold">Coba lagi</button>
         </p>
       )}
-      {!rows && !error && <p className="text-gray-500">Memuat jadwal…</p>}
+      {!rows && !error && <SkeletonTable rows={14} cols={9} />}
       {rows && <JadwalTabel judul={judul} subjudul={subjudul} rows={rows} />}
     </div>
   );

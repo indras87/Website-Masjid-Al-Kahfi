@@ -7,11 +7,11 @@
 | **Induk** | `docs/IDEAS-RFM-2026-11-30-1826-roadmap-fitur.md` ide #5 |
 | **Target executor** | Junior programmer / AI model tier rendah |
 | **Stack** | Next.js 15 App Router (client) · Tailwind v4 (`print:` variant) · Aladhan API · node:test |
-| **Status** | Ready to implement (**setelah `PLAN-TVM`** — memakai `formatHijri` & `HIJRI_OFFSET_DAYS`) |
+| **Status** | ✅ IMPLEMENTED 2026-12-14 (commit `eb71743`) — **dengan deviasi dari rencana, lihat §9** |
 | **Estimasi** | 1 hari |
 | **Branch** | `feat/jadwal-bulanan-imsakiyah` |
 | **Migrasi DB / API internal baru** | Tidak ada |
-| **Dependency baru** | Tidak ada (PDF lewat dialog cetak browser) |
+| **Dependency baru** | Rencana: tidak ada. **Realisasi: `exceljs`** (unduh Excel, lihat §9) |
 
 ---
 
@@ -428,3 +428,40 @@ Jangan ubah class lain.
 
 - Bila browser tidak mendukung kalender `islamic-umalqura`, kolom Hijriah kosong (`formatHijri` mengembalikan `""`). Chrome, Edge, Safari, Firefox modern mendukung.
 - Imsakiyah memakai kalender Hijriah Aladhan (HJCoSA) untuk menentukan 29/30 hari Ramadhan; hasil sidang isbat bisa berbeda 1 hari. Disclaimer sudah ada di bawah tabel.
+
+---
+
+## 9. Catatan implementasi & deviasi (diperbarui 2026-12-14)
+
+Fitur selesai dan lulus verifikasi otomatis (`npm test` 193/193, `tsc` bersih untuk kode aplikasi, `npm run build` sukses). Beberapa hal berbeda dari rencana di atas — **bagian 1–8 adalah rencana awal, bagian ini yang berlaku untuk kode saat ini.**
+
+### 9.1 Deviasi dari rencana
+
+| Rencana | Realisasi | Dampak |
+|---|---|---|
+| Dua halaman baru `/jadwal-sholat/bulanan` dan `/jadwal-sholat/imsakiyah` | Keduanya **tab di dalam `/jadwal-sholat`** ("Sebulan" default, "Imsakiyah Ramadhan"), tanpa pindah halaman | Tidak ada route baru; link/tombol "Jadwal Sebulan" dan "Imsakiyah Ramadhan" (Langkah 6) diganti tab |
+| Halaman `bulanan/page.tsx` & `imsakiyah/page.tsx` | Komponen `components/jadwal-bulanan-view.tsx` dan `components/jadwal-imsakiyah-view.tsx` (isi sama dengan rancangan halaman, `"use client"`) | Daftar file §3 berubah (lihat 9.2) |
+| Tombol "Cetak / Simpan PDF" (`window.print()`) di tabel | Tombol **"Unduh Excel (.xlsx)"** (`lib/jadwal-excel.ts`, `exceljs` dimuat lewat `import()` dinamis) yang menghasilkan file A4 satu halaman, bisa diedit. CSS cetak (`@page` A4, `print:hidden`) **tetap ada** sehingga Ctrl/Cmd+P tetap bisa dipakai | Dependency baru `exceljs`; kriteria "Cetak/PDF 1 halaman" kini dipenuhi lewat Excel, cetak browser belum diverifikasi manual |
+| `formatHijri` & `HIJRI_OFFSET_DAYS` berasal dari `PLAN-TVM` | Ditambahkan **di commit ini** karena `PLAN-TVM` belum dikerjakan (kode persis sama dengan spesifikasi TVM) | Saat mengerjakan `PLAN-TVM`, **lewati** Langkah 1 bagian Hijriah dan test `formatHijri` (sudah ada) |
+| Tanggal Hijriah di hero `/jadwal-sholat` (Langkah 6.1) | Ada, memakai state `hijri` + `useEffect` | Sesuai rencana |
+| Format kolom tanggal singkat (`weekday: "short"`) | Nama hari dan bulan penuh (`weekday: "long"`, `month: "long"`) | Hanya tampilan |
+
+### 9.2 Daftar file realisasi
+
+| Aksi | File |
+|---|---|
+| Modify | `lib/prayer-times.ts` — `HIJRI_OFFSET_DAYS`, `formatHijri`, `JadwalHarian`, `mapAladhanCalendarDay`, `aladhanBulananUrl`, `aladhanRamadhanUrl`, `hijriParts`, `tahunRamadhan`, `tanggalKeDate` |
+| Modify | `test/lib/prayer-times.test.ts` — 7 test baru (nilai seperti Langkah 2 + `formatHijri`) |
+| Create | `components/jadwal-tabel.tsx` — tabel bersama + tombol unduh Excel + gaya cetak |
+| Create | `components/jadwal-bulanan-view.tsx`, `components/jadwal-imsakiyah-view.tsx` |
+| Create | `lib/jadwal-excel.ts` — pembuat file `.xlsx` |
+| Modify | `app/(site)/jadwal-sholat/page.tsx` — tanggal Hijriah, bagian "Jadwal Lengkap" dengan tab; kartu jadwal harian diberi `print:hidden` |
+| Modify | `app/globals.css` (`@page` A4, margin 8 mm), `components/layout-header.tsx`, `layout-footer.tsx`, `layout-theme.tsx` (`print:hidden`) |
+| Modify | `package.json`, `package-lock.json` — `exceljs` |
+
+### 9.3 Batasan yang diketahui / belum diverifikasi
+
+- Hero hijau `/jadwal-sholat` belum diberi `print:hidden`; saat Ctrl/Cmd+P ia kemungkinan ikut tercetak dan bisa membuat tabel melewati satu halaman A4. **Belum dicek manual di Chrome/Safari.**
+- Verifikasi manual #3 (bandingkan dengan jadwal resmi Kemenag), #6 (cetak PDF), #7 (mode offline) dan #8 (375 px) dari §5 belum dijalankan.
+- `package-lock.json` berubah cukup besar saat `exceljs` ditambahkan (beberapa paket transitif ikut bergeser); jalankan `npm ci` untuk memastikan build Docker tetap konsisten.
+- Batasan §8 (kalender `islamic-umalqura`, selisih sidang isbat 1 hari) tetap berlaku.

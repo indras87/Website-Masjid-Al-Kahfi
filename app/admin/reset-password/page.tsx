@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonForm } from "@/components/skeleton";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -128,7 +129,7 @@ export default function ResetPasswordPage() {
           <p className="text-sm text-gray-500 max-w-xs mx-auto">Buat kata sandi baru untuk akun admin Anda.</p>
         </div>
 
-        <Suspense fallback={<div className="text-center text-sm text-gray-400">Memuat...</div>}>
+        <Suspense fallback={<SkeletonForm fields={2} />}>
           <ResetPasswordForm />
         </Suspense>
 

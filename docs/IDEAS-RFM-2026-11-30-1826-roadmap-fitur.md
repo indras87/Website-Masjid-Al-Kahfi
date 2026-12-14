@@ -5,7 +5,7 @@
 | **Doc ID** | `IDEAS-RFM-2026-11-30` |
 | **Dibuat** | 2026-11-30 18:26 WIB |
 | **Tipe** | Dokumen ide & prioritas (bukan spesifikasi teknis) |
-| **Status** | Disetujui untuk 4 item pertama (lihat §5) |
+| **Status** | Disetujui untuk 4 item pertama (lihat §5). Progres: item 4 (Jadwal sebulan + imsakiyah) selesai 2026-12-14; item 1–3 belum dikerjakan |
 | **Basis analisis** | Kode di branch `main` per commit `dd55d4a` |
 
 ---
@@ -126,14 +126,14 @@ rendah │                                 10 TPA
 
 ## 5. Urutan kerja yang disetujui
 
-| Urutan | Plan | File |
-|---|---|---|
-| 1 | Perbaikan keamanan S1–S3 | `docs/PLAN-SEC-2026-11-30-1826-perbaikan-keamanan.md` |
-| 2 | Laporan Kas Terbuka (#1) | `docs/PLAN-LKT-2026-11-30-1826-laporan-kas-terbuka.md` |
-| 3 | Mode TV Masjid (#2) | `docs/PLAN-TVM-2026-11-30-1826-mode-tv-masjid.md` |
-| 4 | Jadwal sebulan + imsakiyah + Hijriah (#5) | `docs/PLAN-JSB-2026-11-30-1826-jadwal-bulanan-imsakiyah.md` |
+| Urutan | Plan | File | Status |
+|---|---|---|---|
+| 1 | Perbaikan keamanan S1–S3 | `docs/PLAN-SEC-2026-11-30-1826-perbaikan-keamanan.md` | Belum dikerjakan |
+| 2 | Laporan Kas Terbuka (#1) | `docs/PLAN-LKT-2026-11-30-1826-laporan-kas-terbuka.md` | Belum dikerjakan |
+| 3 | Mode TV Masjid (#2) | `docs/PLAN-TVM-2026-11-30-1826-mode-tv-masjid.md` | Belum dikerjakan |
+| 4 | Jadwal sebulan + imsakiyah + Hijriah (#5) | `docs/PLAN-JSB-2026-11-30-1826-jadwal-bulanan-imsakiyah.md` | ✅ Selesai 2026-12-14 (dengan deviasi, lihat PLAN-JSB §9) |
 
-Kerjakan berurutan. PLAN-JSB memakai fungsi `formatHijri` yang dibuat di PLAN-TVM.
+Rencana awal: kerjakan berurutan, dan PLAN-JSB memakai `formatHijri` dari PLAN-TVM. **Realisasi:** PLAN-JSB dikerjakan lebih dulu, sehingga `formatHijri` dan `HIJRI_OFFSET_DAYS` kini sudah ada di `lib/prayer-times.ts`; PLAN-TVM tinggal memakainya (lihat catatan di PLAN-TVM Langkah 1).
 
 ## 6. Pertanyaan terbuka untuk pengurus DKM
 

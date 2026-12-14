@@ -1,5 +1,6 @@
 'use client';
 
+import { SkeletonForm } from "@/components/skeleton";
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
@@ -233,8 +234,12 @@ export default function AdminKontakDonasi() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center text-gray-500">
-          Memuat data CMS...
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          {[0, 1].map((i) => (
+            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+              <SkeletonForm fields={5} />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

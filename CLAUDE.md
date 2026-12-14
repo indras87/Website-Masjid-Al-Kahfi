@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Run Docker:** `docker-compose up -d --build`
 
 ### Testing
-- Refer to `test/` directory for any existing tests. (No specific test commands provided in README, rely on standard `npm test` if exists or manual testing).
+- Run `npm test`. It automatically uses a separate database named `<DATABASE_URL name>_test` (created and schema-synced by `pretest`) because tests wipe tables; it refuses to run on a database whose name does not end in `_test`. Never point tests at the dev database.
 
 ## Architecture
 

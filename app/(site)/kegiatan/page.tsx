@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonGrid } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Clock, ChevronRight } from "lucide-react";
@@ -67,6 +68,7 @@ const FALLBACK_KEGIATAN = [
 /** Halaman daftar kegiatan & kajian rutin masjid dengan filter kategori. */
 export default function KegiatanPage() {
   const [activitiesData, setActivitiesData] = useState<any[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState("semua");
 
   useEffect(() => {
@@ -114,7 +116,7 @@ export default function KegiatanPage() {
       }
     };
 
-    fetchData();
+    fetchData().finally(() => setLoaded(true));
   }, []);
 
   return (
@@ -149,6 +151,7 @@ export default function KegiatanPage() {
           ))}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {!loaded && <SkeletonGrid count={4} className="contents" itemClassName="h-72 rounded-2xl" />}
           {activitiesData
             .filter((a) => filter === "semua" || a.cat === filter)
             .map((act, idx) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonRows } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { Search, Filter, MessageCircle, Trash2, Save, X, Plus, Coins, UserPlus, Users } from "lucide-react";
 
@@ -334,7 +335,7 @@ export default function TabunganQurbanAdminPage() {
       {/* Tabel peserta */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-gray-500">Memuat data...</div>
+          <SkeletonRows rows={5} />
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center text-gray-500">Belum ada peserta.</div>
         ) : (

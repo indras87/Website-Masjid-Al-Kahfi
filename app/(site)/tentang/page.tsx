@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonGrid, SkeletonLines } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -197,6 +198,7 @@ export default function TentangPage() {
   const [activeBidang, setActiveBidang] = useState<"idarah" | "imarah" | "riayah">("imarah");
   const [visiMisi, setVisiMisi] = useState({ visi: "", misi: "" });
   const [fasilitasData, setFasilitasData] = useState<any[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     /** Memuat data pengurus, profil (visi-misi), dan fasilitas masjid dari API dengan fallback. */
@@ -246,6 +248,7 @@ export default function TentangPage() {
         console.error("Gagal memuat fasilitas:", e);
         setFasilitasData(FALLBACK_FASILITAS);
       }
+      setLoaded(true);
     };
 
     fetchData();
@@ -274,7 +277,9 @@ export default function TentangPage() {
             Masa Khidmat: 2025 - 2031
           </p>
 
-          {(() => {
+          {!loaded ? (
+            <SkeletonGrid count={8} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" itemClassName="aspect-[3/4] rounded-xl" />
+          ) : (() => {
             const g = groupPengurus(pengurusData);
             return (
               <div className="space-y-10">
@@ -391,13 +396,14 @@ export default function TentangPage() {
               <Eye /> Visi Kami
             </h3>
             <p className="text-emerald-50 leading-relaxed font-light text-sm md:text-base">
-              &quot;{visiMisi.visi}&quot;
+              {loaded ? <>&quot;{visiMisi.visi}&quot;</> : <SkeletonLines lines={3} className="opacity-30" />}
             </p>
           </div>
           <div className="bg-white rounded-2xl p-8 border border-gold-200 shadow-md">
             <h3 className="font-serif text-xl font-bold text-emerald-950 mb-4 flex items-center gap-2">
               <Target className="text-gold-500" /> Misi Kami
             </h3>
+            {!loaded ? <SkeletonLines lines={4} /> : (
             <ol className="space-y-3 text-sm text-gray-600">
               {visiMisi.misi
                 .split("\n")
@@ -411,6 +417,7 @@ export default function TentangPage() {
                   </li>
                 ))}
             </ol>
+            )}
           </div>
         </div>
 
@@ -425,6 +432,7 @@ export default function TentangPage() {
             </h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {!loaded && <SkeletonGrid count={6} className="contents" itemClassName="h-24 rounded-2xl" />}
             {fasilitasData.map((item, index) => {
               const IconComponent = iconMap[item.icon] || iconMap.User;
               return (

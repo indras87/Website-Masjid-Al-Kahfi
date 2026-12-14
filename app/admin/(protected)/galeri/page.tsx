@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonGrid } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { Plus, Pencil, Trash2, Search, X, Loader2 } from "lucide-react";
 import Image from "next/image";
@@ -193,9 +194,7 @@ export default function AdminGaleri() {
         </div>
 
         {loading ? (
-          <div className="py-20 text-center text-gray-400">
-            Memuat data galeri...
-          </div>
+          <SkeletonGrid count={10} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" />
         ) : filteredData.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {filteredData.map((item) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import {
   HeartHandshake,
@@ -62,6 +63,7 @@ export default function DonaturTetapPage() {
     persetujuanLaporan: false,
   });
   const [sukses, setSukses] = useState(false);
+  const [progresLoaded, setProgresLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -77,7 +79,7 @@ export default function DonaturTetapPage() {
         console.error("Gagal memuat progres:", e);
       }
     };
-    fetchProgres();
+    fetchProgres().finally(() => setProgresLoaded(true));
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -208,7 +210,7 @@ export default function DonaturTetapPage() {
             <HeartHandshake /> Kebutuhan Operasional Bulanan
           </h3>
           <p className="font-mono text-3xl sm:text-4xl font-bold">
-            {rupiah(progres.target)}
+            {progresLoaded ? rupiah(progres.target) : <Skeleton inline className="h-9 w-56 align-middle bg-white/20!" />}
           </p>
           <p className="text-emerald-200 text-sm mt-2">
             Target dana operasional Masjid Al-Kahfi setiap bulan

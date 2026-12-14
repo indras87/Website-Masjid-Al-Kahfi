@@ -5,6 +5,7 @@
 - **Date:** 2026-07-14
 - **Status:** ✅ IMPLEMENTED — `npm test` runs **126 tests, 0 failures** (branch `test/unit-test-suite`).
 - **Owner:** implementation by junior dev / lower-cost AI model
+- **Update 2026-12-14:** suite now runs **193 tests**. `npm test` is pinned to a **separate database** (`<DATABASE_URL name>_test`, e.g. `alkahfi_db_test`) created and schema-synced by the `pretest` script (`test/helpers/setup-db.ts`); `test/helpers/register-mocks.ts` forces `DATABASE_URL` to it before `lib/db` loads and refuses any name not ending in `_test`. Reason: `reset()` empties tables, and earlier runs against the dev DB wiped dev data. Override with `TEST_DATABASE_URL`. New tests: `galeri` PUT (§5.6), `lib/url-gambar.test.ts`, and the Hijri/monthly-schedule tests in `test/lib/prayer-times.test.ts`.
 - **Audience:** engineer who has NOT read the codebase before. Every file path, signature, and expected status code is spelled out below.
 
 > **Note on validated approach:** the §3.3/§9 mocking notes originally proposed Node's `mock.module`. Under `tsx` (which compiles everything to CJS) `mock.module` wraps the mock as `{ default, module.exports }` and does not surface named exports — it does not work here. The shipped implementation instead **monkeypatches the cached `require('next/headers')` export in a `--import` preload** (CJS property mutation is seen by every route, because tsx compiles `import { headers }` to a property read on the cached module object) and **closes the postgres pool in an `after(closeDb)` hook** so the runner can exit. Auth-gated routes patch `auth.api.getSession` per-file. These three mechanisms are what the code actually uses; treat the `mock.module` text below as historical context only.
@@ -204,7 +205,7 @@ export { db };
 
 Importing `lib/db` directly (relative path, matching existing tests) avoids any alias ambiguity in the test files themselves. Route handlers still use `@/lib/db` internally; that resolves fine under tsx.
 
-> **NOTE:** `db.delete(table)` with no `where` deletes all rows. Safe for tests. Always reset in a `before()` hook at the top of each `describe`/test group so scenarios are independent.
+> **NOTE:** `db.delete(table)` with no `where` deletes all rows. Safe **only on the test database** — `npm test` now forces a `*_test` database (see the 2026-12-14 update at the top); never run test files against the dev DB. Always reset in a `before()` hook at the top of each `describe`/test group so scenarios are independent.
 
 ---
 
@@ -306,8 +307,12 @@ Import list + `[id]`. Reset `kegiatan`.
 | 6 | DELETE existing | 200 `{ message, deleted }` |
 | 7 | DELETE non-numeric | 400 |
 | 8 | DELETE missing | 404 |
+| 9 | PUT existing: title trimmed, `img` kept when not sent, `updatedById` set | 200 |
+| 10 | PUT with `img` | 200, `img` replaced |
+| 11 | PUT blank title | 400 |
+| 12 | PUT non-numeric / missing / no session | 400 / 404 / 401 |
 
-(Note: galeri `[id]` exports only `DELETE`.)
+(Note: galeri `[id]` exports `DELETE` and, since 2026-12-14, `PUT`.)
 
 ### 5.7 `test/api/pengurus.test.ts`
 

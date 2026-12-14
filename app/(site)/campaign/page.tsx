@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonCards } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { Sparkles, Target, Clock, Users } from "lucide-react";
 import Link from "next/link";
@@ -232,10 +233,7 @@ export default function CampaignPage() {
 
         {/* Daftar Campaign */}
         {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block w-8 h-8 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
-            <p className="text-gray-500 mt-4">Memuat campaign...</p>
-          </div>
+          <SkeletonCards count={6} />
         ) : campaigns.length === 0 ? (
           <div className="text-center py-16">
             <Target className="w-16 h-16 text-gray-300 mx-auto mb-4" />

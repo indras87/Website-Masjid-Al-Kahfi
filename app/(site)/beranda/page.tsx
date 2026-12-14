@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, SkeletonGrid } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
@@ -513,7 +514,7 @@ export default function BerandaPage() {
                 <h4
                   className={`text-lg sm:text-2xl font-bold mt-1 ${name === current?.key ? "text-emerald-950" : "text-emerald-900"}`}
                 >
-                  {loading ? "--:--" : time}
+                  {loading ? <Skeleton inline className="h-6 w-14 align-middle" /> : time}
                 </h4>
               </div>
             ))}
@@ -532,6 +533,7 @@ export default function BerandaPage() {
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {dbLoading && <SkeletonGrid count={3} className="contents" itemClassName="h-80 rounded-2xl" />}
           {programKegiatan.map((act, idx) => (
             <div
               key={idx}
@@ -613,6 +615,7 @@ export default function BerandaPage() {
           </a>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {dbLoading && <SkeletonGrid count={4} className="contents" itemClassName="h-40 sm:h-48 rounded-xl" />}
           {galleryImages.slice(0, 4).map((img, idx) => (
             <div
               key={idx}

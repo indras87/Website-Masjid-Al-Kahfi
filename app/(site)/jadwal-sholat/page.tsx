@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
 import { computeNextPrayer, computeCurrentPrayer, formatHijri } from "@/lib/prayer-times";
@@ -74,7 +75,7 @@ export default function JadwalSholatPage() {
               <h4
                 className={`text-2xl font-bold mt-2 ${name === current?.key ? "text-emerald-950" : "text-emerald-900"}`}
               >
-                {loading ? "--:--" : time}
+                {loading ? <Skeleton inline className="h-7 w-16 align-middle" /> : time}
               </h4>
             </div>
           ))}

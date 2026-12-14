@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { MapPin, PhoneCall, Mail, Info } from "lucide-react";
 
@@ -15,6 +16,7 @@ const FALLBACK_KONTAK = {
 /** Halaman kontak yang menampilkan informasi DKM dan peta lokasi masjid. */
 export default function KontakPage() {
   const [contactData, setContactData] = useState(FALLBACK_KONTAK);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     /** Memuat data kontak masjid dari API; jatuh ke FALLBACK_KONTAK bila gagal. */
@@ -41,7 +43,7 @@ export default function KontakPage() {
       }
     };
 
-    fetchContact();
+    fetchContact().finally(() => setLoaded(true));
   }, []);
 
   return (
@@ -77,7 +79,7 @@ export default function KontakPage() {
                 <div>
                   <p className="font-bold text-emerald-900">Alamat Fisik</p>
                   <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                    {contactData.alamat}
+                    {loaded ? contactData.alamat : <Skeleton className="h-3.5 w-3/4" />}
                   </p>
                 </div>
               </div>
@@ -86,7 +88,7 @@ export default function KontakPage() {
                 <div>
                   <p className="font-bold text-emerald-900">Hotline DKM & Ambulans</p>
                   <p className="text-xs text-emerald-950 font-bold mt-1">
-                    {contactData.hotline}{" "}
+                    {loaded ? contactData.hotline : <Skeleton inline className="h-3.5 w-28 align-middle" />}{" "}
                     <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded ml-2 uppercase font-extrabold tracking-wider">
                       Siaga 24 Jam
                     </span>
@@ -98,7 +100,7 @@ export default function KontakPage() {
                 <div>
                   <p className="font-bold text-emerald-900">Email Korespondensi</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {contactData.email}
+                    {loaded ? contactData.email : <Skeleton className="h-3.5 w-1/2" />}
                   </p>
                 </div>
               </div>
@@ -107,21 +109,25 @@ export default function KontakPage() {
                 <div>
                   <p className="font-bold text-emerald-900">Jam Operasional Kantor</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {contactData.jamOperasional}
+                    {loaded ? contactData.jamOperasional : <Skeleton className="h-3.5 w-2/3" />}
                   </p>
                 </div>
               </div>
             </div>
           </div>
           <div className="rounded-2xl overflow-hidden border-2 border-gold-200 lg:col-span-7 bg-gray-100 relative shadow-inner min-h-[400px]">
-            <iframe
-              src={contactData.googleMapsUrl}
-              className="absolute inset-0 w-full h-full"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
+            {loaded ? (
+              <iframe
+                src={contactData.googleMapsUrl}
+                className="absolute inset-0 w-full h-full"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              ></iframe>
+            ) : (
+              <Skeleton className="absolute inset-0 rounded-none" />
+            )}
           </div>
         </div>
       </div>

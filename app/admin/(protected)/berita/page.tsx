@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonTableRows } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { Plus, Pencil, Trash2, Search, Filter, X, Loader2 } from "lucide-react";
 import Image from "next/image";
@@ -259,14 +260,7 @@ export default function AdminBerita() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-6 py-10 text-center text-gray-400"
-                  >
-                    Memuat data berita...
-                  </td>
-                </tr>
+                <SkeletonTableRows rows={5} cols={7} />
               ) : filteredData.length > 0 ? (
                 filteredData.map((item) => (
                   <tr

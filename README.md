@@ -61,6 +61,7 @@ Antarmuka dirancang modern, responsif, dan interaktif untuk memberikan pengalama
 | `uuid` | Generator ID unik |
 | `dotenv` | Memuat variabel lingkungan |
 | `@google/genai` | Integrasi Google Gemini (AI) |
+| `exceljs` | Membuat file Excel (.xlsx) jadwal sholat sebulan & imsakiyah (dimuat dinamis di sisi klien) |
 
 ### Dev Dependencies
 
@@ -88,10 +89,10 @@ website_masjid_alkahfi/
 │   ├── (site)/                  # Route group halaman publik (tanpa layout admin)
 │   │   ├── beranda/             # /beranda — halaman utama
 │   │   ├── tentang/             # /tentang — profil, visi-misi, sejarah, pengurus
-│   │   ├── jadwal-sholat/       # /jadwal-sholat — jadwal sholat (Aladhan/Kemenag)
+│   │   ├── jadwal-sholat/       # /jadwal-sholat — jadwal harian + tab jadwal sebulan & imsakiyah
 │   │   ├── kegiatan/            # /kegiatan — agenda kajian & kegiatan
-│   │   ├── berita/              # /berita + /berita/[slug] — daftar & detail berita
-│   │   ├── galeri/              # /galeri — galeri foto (lightbox)
+│   │   ├── berita/              # /berita + /berita/[slug] — daftar & detail berita (galeri pelengkap, _fallback.ts)
+│   │   ├── galeri/              # /galeri — galeri foto (lightbox dengan judul/keterangan)
 │   │   ├── kontak/              # /kontak — info kontak & peta
 │   │   ├── donasi/              # /donasi — info rekening & QRIS
 │   │   └── layout.tsx           # Layout publik (header, footer, theme)
@@ -122,6 +123,9 @@ website_masjid_alkahfi/
 │   ├── layout-header.tsx        # Navbar publik
 │   ├── layout-footer.tsx        # Footer publik
 │   ├── layout-theme.tsx         # Provider/pengaturan tema
+│   ├── jadwal-tabel.tsx         # Tabel jadwal harian (bulanan/imsakiyah) + unduh Excel
+│   ├── jadwal-bulanan-view.tsx  # Tab jadwal sebulan (pilih bulan, fetch Aladhan)
+│   ├── jadwal-imsakiyah-view.tsx # Tab imsakiyah Ramadhan (pilih tahun Hijriah)
 │   └── rich-text-editor.tsx     # Wrapper Tiptap untuk konten berita
 ├── hooks/                       # React custom hooks
 │   ├── use-mobile.ts            # Deteksi viewport mobile
@@ -136,7 +140,9 @@ website_masjid_alkahfi/
 │   ├── auth-client.tsx          # Client Better Auth
 │   ├── audit.ts                 # Resolver pelaku (createdBy/updatedBy)
 │   ├── dashboard.ts             # Query statistik & aktivitas dashboard
-│   ├── prayer-times.ts          # Helper jadwal sholat (Aladhan API)
+│   ├── prayer-times.ts          # Helper jadwal sholat, Hijriah, jadwal bulanan (Aladhan API)
+│   ├── jadwal-excel.ts          # Pembuat file .xlsx jadwal (A4 satu halaman)
+│   ├── url-gambar.ts            # isUrlGambar: validasi URL gambar (http(s) atau /uploads/)
 │   ├── quran-surahs.ts          # Daftar surah Al-Qur'an
 │   ├── image-compress.ts        # Kompresi gambar sisi klien
 │   ├── slug.ts                  # Generator slug unik
@@ -145,8 +151,10 @@ website_masjid_alkahfi/
 ├── drizzle/                     # Output migrasi Drizzle Kit
 ├── public/                      # Aset statis & folder uploads/
 ├── assets/                      # Aset mentah (gambar, dll)
-├── test/                        # Unit test (tsx --test)
-│   └── lib/                     # prayer-times, cms/settings
+├── test/                        # Unit & integrasi test (tsx --test, DB `*_test` terpisah)
+│   ├── api/                     # Route handler (berita, galeri, dll.)
+│   ├── helpers/                 # db, request, register-mocks, setup-db, test-db-url
+│   └── lib/                     # prayer-times, cms/settings, slug, url-gambar
 ├── docs/                        # Dokumentasi tambahan
 ├── docker-compose.yml           # PostgreSQL + app (dev)
 ├── Dockerfile                   # Build produksi (multi-stage, standalone)
@@ -179,19 +187,19 @@ website_masjid_alkahfi/
 
 - **Beranda** — ringkasan konten utama, running text pengumuman, highlight kegiatan & berita.
 - **Tentang** — profil masjid, visi & misi, sejarah, struktur kepengurusan DKM (berjenjang: Pembina → Penasehat → Pimpinan → Idarah/Imarah/Riayah).
-- **Jadwal Sholat** — jadwal harian berbasis koordinat masjid (API Aladhan, metode Kemenag RI) dengan fallback statis bila offline.
+- **Jadwal Sholat** — jadwal harian berbasis koordinat masjid (API Aladhan, metode Kemenag RI) dengan fallback statis bila offline, tanggal Masehi + Hijriah (kalender Umm al-Qura), serta bagian **Jadwal Lengkap** dengan dua tab: **Sebulan** (pilih bulan, Imsak–Isya per hari, hari ini disorot) dan **Imsakiyah Ramadhan** (pilih tahun Hijriah). Keduanya bisa diunduh sebagai Excel (.xlsx) satu halaman A4 dan dicetak lewat dialog cetak browser. Bila jadwal gagal dimuat, ditampilkan pesan error + "Coba lagi" (bukan jadwal palsu).
 - **Kegiatan** — agenda kajian/kegiatan berkategorisasi (Harian, Jum'at, Hari Besar) beserta ustadz, waktu, dan status.
-- **Berita** — daftar berita terurut terbaru + halaman detail via slug.
-- **Galeri** — grid foto dengan lightbox.
+- **Berita** — daftar berita terurut terbaru + halaman detail via slug, dengan galeri dokumentasi (maks. 4 gambar pelengkap) dan pratinjau gambar yang bisa berpindah (tombol, panah keyboard, geser jari).
+- **Galeri** — grid foto dengan judul/keterangan dan lightbox (navigasi panah, penanda posisi, judul foto).
 - **Kontak** — alamat, hotline, email, jam operasional, dan peta Google Maps.
 - **Donasi** — informasi rekening bank dan QRIS.
 
 ### Sisi Admin (CMS) — `/admin`
 
-- **Login** autentikasi email & password (Better Auth, sesi 7 hari).
+- **Login** autentikasi email & password (Better Auth, sesi 7 hari), dengan tombol ikon mata untuk menampilkan/menyembunyikan kata sandi.
 - **Dashboard** — statistik (jumlah kegiatan, berita, pengurus, galeri) dan aktivitas terbaru lintas entitas.
-- **CRUD Berita** dengan editor rich text (Tiptap), gambar, tag, dan auto-slug unik.
-- **CRUD Kegiatan, Galeri, Pengurus, Fasilitas.**
+- **CRUD Berita** dengan editor rich text (Tiptap), gambar, tag, auto-slug unik, dan hingga 4 gambar pelengkap (galeri).
+- **CRUD Kegiatan, Galeri, Pengurus, Fasilitas.** Galeri dapat diedit (judul/keterangan dan foto) lewat tombol pensil — `PUT /api/galeri/[id]`.
 - **Manajemen profil masjid, kontak, donasi.**
 - **Pengaturan situs** (key-value, mis. running text pengumuman).
 - **Manajemen pengguna** dengan role `superadmin` / `admin`.
@@ -223,9 +231,9 @@ Skema didefinisikan di `lib/db/schema.ts` dengan Drizzle ORM (PostgreSQL). Terda
 
 | Tabel | Kolom Utama | Catatan |
 |---|---|---|
-| `berita` | `id`, `title`, `tag`, `author`, `date`, `img`, `desc`, `content`, `slug` | `slug` unik untuk URL; `createdById`/`updatedById` audit |
+| `berita` | `id`, `title`, `tag`, `author`, `date`, `img`, `desc`, `content`, `slug`, `galeri` | `slug` unik untuk URL; `galeri` = JSON array maks. 4 URL gambar pelengkap (nullable; jalankan `npm run db:push` di DB yang sudah ada); `createdById`/`updatedById` audit |
 | `kegiatan` | `id`, `title`, `type` (Harian/Jum'at/Hari Besar), `time`, `ust`, `status` (Aktif/Nonaktif), `desc`, `note`, `icon`, `color`, `img`, `featured` | |
-| `galeri` | `id`, `title`, `img` | |
+| `galeri` | `id`, `title`, `img` | `title` dipakai sebagai judul/keterangan di halaman publik |
 | `pengurus` | `id`, `nama`, `foto`, `tingkat` (enum: `pembina`, `penasehat`, `pimpinan`, `idarah`, `imarah`, `riayah`), `subBidang`, `jabatan`, `urutan`, `periode` | Nullable `jabatan`/`subBidang` untuk anggota |
 | `profil_masjid` | `id`, `visi`, `misi` (newline-separated), `history` | Tunggal |
 | `fasilitas` | `id`, `title`, `desc`, `icon` (nama ikon Lucide) | |
@@ -322,7 +330,7 @@ docker run -p 3000:3000 -e DATABASE_URL=... masjid-alkahfi
 | `npm run db:push` | Migrasi skema (Drizzle Kit) |
 | `npm run db:seed` | Seeding data awal |
 | `npm run db:setup` | Push skema + seeding |
-| `npm test` | Menjalankan unit test |
+| `npm test` | Menjalankan unit & integrasi test di database `*_test` terpisah (disiapkan otomatis oleh `pretest`) |
 | `npm run clean` | Hapus cache build Next.js |
 
 ---
@@ -344,8 +352,12 @@ File test berada di folder `test/` dan mengikuti pola `*.test.ts`:
 
 ```
 test/
+├── api/                       # test route handler per entitas (berita, galeri, users, ...)
+├── helpers/                   # db.ts, request.ts, register-mocks.ts, setup-db.ts, test-db-url.ts
 └── lib/
-    ├── prayer-times.test.ts   # logika parsing & format jadwal sholat
+    ├── prayer-times.test.ts   # parsing & format jadwal, Hijriah, jadwal bulanan/imsakiyah
+    ├── url-gambar.test.ts     # validasi URL gambar
+    ├── slug.test.ts           # generator slug
     └── cms/settings.test.ts   # default pengaturan situs
 ```
 

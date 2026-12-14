@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonGrid } from "@/components/skeleton";
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { ZoomIn, X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -20,6 +21,7 @@ type FotoGaleri = { img: string; title: string };
 /** Halaman galeri yang menampilkan grid dokumentasi foto kegiatan masjid. */
 export default function GaleriPage() {
   const [galleryImages, setGalleryImages] = useState<FotoGaleri[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export default function GaleriPage() {
       }
     };
 
-    fetchData();
+    fetchData().finally(() => setLoaded(true));
   }, []);
 
   const isOpen = lightboxIndex !== null;
@@ -92,6 +94,7 @@ export default function GaleriPage() {
       </div>
       <div className="max-w-6xl mx-auto px-4 py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {!loaded && <SkeletonGrid count={8} className="contents" itemClassName="h-40 sm:h-48 rounded-xl" />}
           {galleryImages.map(({ img, title }, idx) => (
             <button
               key={idx}

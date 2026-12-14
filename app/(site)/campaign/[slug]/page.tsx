@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonDetail } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -227,12 +228,7 @@ export default function CampaignDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
-          <p className="text-gray-500 mt-4">Memuat campaign...</p>
-        </div>
-      </div>
+      <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white"><div className="max-w-4xl mx-auto px-4 py-10"><SkeletonDetail /></div></div>
     );
   }
 

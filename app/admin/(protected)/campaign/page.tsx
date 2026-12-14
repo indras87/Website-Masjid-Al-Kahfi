@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonRows } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { Search, Filter, Plus, Sparkles, Trash2, Save, X, Edit, Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -302,7 +303,7 @@ export default function CampaignAdminPage() {
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-gray-500">Memuat data...</div>
+          <SkeletonRows rows={5} />
         ) : filtered.length === 0 ? (
           <div className="p-8 text-center text-gray-500">
             {search || kategoriFilter || statusFilter ? "Tidak ada data yang cocok." : "Belum ada campaign."}

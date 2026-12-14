@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonGrid } from "@/components/skeleton";
 import { FALLBACK_GALERI, FALLBACK_BERITA } from "./_fallback";
 import { isUrlGambar } from "@/lib/url-gambar";
 
@@ -20,6 +21,7 @@ const FALLBACK_DONASI = {
 /** Halaman daftar berita masjid yang menampilkan kartu artikel dari API atau data fallback. */
 export default function BeritaPage() {
   const [newsData, setNewsData] = useState<any[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [donationData, setDonationData] = useState(FALLBACK_DONASI);
   const router = useRouter();
 
@@ -53,7 +55,7 @@ export default function BeritaPage() {
       }
     };
 
-    fetchData();
+    fetchData().finally(() => setLoaded(true));
   }, []);
 
   /** Mengekstrak teks polos dari string HTML untuk pratinjau cuplikan berita. */
@@ -79,6 +81,7 @@ export default function BeritaPage() {
       </div>
       <div className="max-w-6xl mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {!loaded && <SkeletonGrid count={6} className="contents" itemClassName="h-80 rounded-2xl" />}
           {newsData.map((news, idx) => (
             <div
               key={idx}

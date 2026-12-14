@@ -306,6 +306,26 @@ flowchart TD
     Fallback --> Show
 ```
 
+### 10.1 Jadwal Sebulan & Imsakiyah (tab "Jadwal Lengkap")
+
+Bagian di bawah jadwal harian pada `/jadwal-sholat`. Selalu memakai koordinat masjid (bukan GPS) dan **tidak** memakai fallback statis: bila gagal, tampil pesan error + "Coba lagi".
+
+```mermaid
+flowchart TD
+    Page(["/jadwal-sholat → Jadwal Lengkap"]) --> Tab{Tab}
+    Tab -->|Sebulan| VB["JadwalBulananView<br/>pilih bulan (‹ input month ›)"]
+    Tab -->|Imsakiyah Ramadhan| VI["JadwalImsakiyahView<br/>pilih tahun Hijriah (‹ ›)"]
+    VB --> UB["aladhanBulananUrl(tahun, bulan)<br/>GET /v1/calendar/{y}/{m}"]
+    VI --> UI["aladhanRamadhanUrl(tahunH)<br/>GET /v1/hijriCalendar/{y}/9"]
+    UB --> Map["mapAladhanCalendarDay()<br/>→ JadwalHarian[]"]
+    UI --> Map
+    Map --> Tabel["JadwalTabel<br/>+ formatHijri(tanggalKeDate)"]
+    Tabel --> Xlsx["Unduh Excel<br/>lib/jadwal-excel.ts (exceljs)"]
+    Tabel --> Print["Cetak browser<br/>@page A4 + print:hidden"]
+    UB -.->|gagal| Err["Pesan error + Coba lagi"]
+    UI -.->|gagal| Err
+```
+
 ---
 
 ## 11. Alur Dashboard (Statistik & Aktivitas)
@@ -398,6 +418,7 @@ erDiagram
         text desc
         text content
         text slug
+        json galeri "maks 4 URL gambar pelengkap"
         text created_by_id FK
         text updated_by_id FK
     }
