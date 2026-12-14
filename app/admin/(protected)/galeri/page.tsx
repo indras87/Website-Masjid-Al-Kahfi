@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Search, X, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, X, Loader2 } from "lucide-react";
 import Image from "next/image";
 import ImageUpload from "@/app/admin/components/ImageUpload";
 import { formatRelative } from "@/lib/relative-time";
@@ -42,6 +42,7 @@ export default function AdminGaleri() {
 
   // Modal / Upload State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null); // null = unggah baru
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
 
@@ -73,8 +74,17 @@ export default function AdminGaleri() {
 
   /** Membuka modal unggah foto baru. */
   const handleOpenAdd = () => {
+    setEditingId(null);
     setTitle("");
     setImg("");
+    setIsModalOpen(true);
+  };
+
+  /** Membuka modal untuk mengubah judul/keterangan dan foto yang sudah ada. */
+  const handleOpenEdit = (item: any) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setImg(item.img || "");
     setIsModalOpen(true);
   };
 
@@ -102,7 +112,7 @@ export default function AdminGaleri() {
     }
   };
 
-  /** Menangani submit form untuk mengunggah foto galeri baru. */
+  /** Menangani submit form: mengunggah foto baru (POST) atau menyimpan perubahan (PUT). */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title) {
@@ -114,17 +124,23 @@ export default function AdminGaleri() {
 
     try {
       setSubmitting(true);
-      const res = await fetch("/api/galeri", {
-        method: "POST",
+      const res = await fetch(editingId ? `/api/galeri/${editingId}` : "/api/galeri", {
+        method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        const newItem = await res.json();
-        setData([newItem, ...data]);
+        if (editingId) {
+          // Muat ulang diam-diam agar nama pengubah & waktu terbarui.
+          const list = await fetch("/api/galeri");
+          if (list.ok) setData(await list.json());
+        } else {
+          const newItem = await res.json();
+          setData([newItem, ...data]);
+        }
         setIsModalOpen(false);
       } else {
-        alert("Gagal mengunggah foto");
+        alert(editingId ? "Gagal menyimpan perubahan foto" : "Gagal mengunggah foto");
       }
     } catch (err) {
       console.error(err);
@@ -202,18 +218,29 @@ export default function AdminGaleri() {
                   <p className="text-white/80 text-[10px]">
                     {item.updatedByName || "Sistem"} · {formatRelative(item.updatedAt)}
                   </p>
-                  <button
-                     onClick={() => handleDelete(item.id)}
-                     disabled={deletingId === item.id}
-                     className="bg-red-500 hover:bg-red-600 text-white p-2 rounded flex items-center justify-center transition w-8 h-8 disabled:opacity-60"
-                     title="Hapus Foto"
-                   >
-                     {deletingId === item.id ? (
-                       <Loader2 size={14} className="animate-spin" />
-                     ) : (
-                       <Trash2 size={14} />
-                     )}
-                   </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleOpenEdit(item)}
+                      className="bg-white/90 hover:bg-white text-emerald-800 p-2 rounded flex items-center justify-center transition w-8 h-8"
+                      title="Edit Foto"
+                      aria-label={`Edit foto ${item.title}`}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(item.id)}
+                      disabled={deletingId === item.id}
+                      className="bg-red-500 hover:bg-red-600 text-white p-2 rounded flex items-center justify-center transition w-8 h-8 disabled:opacity-60"
+                      title="Hapus Foto"
+                      aria-label={`Hapus foto ${item.title}`}
+                    >
+                      {deletingId === item.id ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={14} />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -230,7 +257,7 @@ export default function AdminGaleri() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden flex flex-col">
             <div className="bg-emerald-850 text-white p-6 flex justify-between items-center">
-              <h3 className="text-lg font-bold">Unggah Foto Baru</h3>
+              <h3 className="text-lg font-bold">{editingId ? "Edit Foto" : "Unggah Foto Baru"}</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-white/80 hover:text-white hover:bg-white/10 p-1.5 rounded-lg transition"
@@ -279,7 +306,7 @@ export default function AdminGaleri() {
                       Menyimpan...
                     </>
                   ) : (
-                    'Unggah Foto'
+                    editingId ? 'Simpan Perubahan' : 'Unggah Foto'
                   )}
                 </button>
               </div>

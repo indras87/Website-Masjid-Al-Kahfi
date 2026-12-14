@@ -107,3 +107,73 @@ export function computeCurrentPrayer(times: PrayerTimes, now: Date): CurrentPray
   }
   return result;
 }
+
+// === Tanggal Hijriah (dipakai Mode TV & jadwal bulanan; spec PLAN-TVM) ===
+
+/** Geser tanggal Hijriah (hari) agar sama dengan hasil sidang isbat Kemenag, mis. -1 atau 1. */
+export const HIJRI_OFFSET_DAYS = 0;
+
+/** "20 Jumadilakhir 1448 H" dari kalender Umm al-Qura bawaan browser; "" bila tidak didukung. */
+export function formatHijri(date: Date, offsetDays: number = HIJRI_OFFSET_DAYS): string {
+  const fmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+  if (fmt.resolvedOptions().calendar !== "islamic-umalqura") return "";
+  return fmt.format(new Date(date.getTime() + offsetDays * 86_400_000));
+}
+
+// === Jadwal bulanan & imsakiyah (spec PLAN-JSB) ===
+
+export type JadwalHarian = PrayerTimes & {
+  tanggal: string; // "YYYY-MM-DD" (Masehi)
+  imsak: string;   // "HH:MM"
+};
+
+/** Memetakan satu entri data[] dari endpoint calendar / hijriCalendar Aladhan. */
+export function mapAladhanCalendarDay(entry: any): JadwalHarian {
+  const [dd, mm, yyyy] = String(entry?.date?.gregorian?.date ?? "").split("-");
+  return {
+    tanggal: yyyy + "-" + mm + "-" + dd,
+    imsak: extractHHMM(entry?.timings?.Imsak),
+    ...mapAladhanToPrayers(entry?.timings ?? {}),
+  };
+}
+
+const aladhanQuery = () =>
+  "latitude=" + MASJID_COORDS.lat + "&longitude=" + MASJID_COORDS.lng + "&method=" + ALADHAN_METHOD + "&school=" + ALADHAN_SCHOOL;
+
+/** URL jadwal 1 bulan Masehi (month 1-12) untuk lokasi masjid. */
+export function aladhanBulananUrl(year: number, month: number): string {
+  return "https://api.aladhan.com/v1/calendar/" + year + "/" + month + "?" + aladhanQuery();
+}
+
+/** URL jadwal bulan Ramadhan (bulan Hijriah ke-9) untuk lokasi masjid. */
+export function aladhanRamadhanUrl(hijriYear: number): string {
+  return "https://api.aladhan.com/v1/hijriCalendar/" + hijriYear + "/9?" + aladhanQuery();
+}
+
+/** Angka tanggal Hijriah (Umm al-Qura) — { day, month 1-12, year }. */
+export function hijriParts(date: Date, offsetDays: number = HIJRI_OFFSET_DAYS): { day: number; month: number; year: number } {
+  const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).formatToParts(new Date(date.getTime() + offsetDays * 86_400_000));
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return { day: get("day"), month: get("month"), year: get("year") };
+}
+
+/** Tahun Hijriah Ramadhan yang relevan: tahun ini bila Ramadhan belum lewat (bulan <= 9), selain itu tahun depan. */
+export function tahunRamadhan(today: Date): number {
+  const h = hijriParts(today);
+  return h.month <= 9 ? h.year : h.year + 1;
+}
+
+/** "YYYY-MM-DD" -> Date tengah hari WIB (aman dari geser hari akibat zona waktu). */
+export function tanggalKeDate(tanggal: string): Date {
+  return new Date(tanggal + "T12:00:00+07:00");
+}

@@ -9,6 +9,9 @@
 // tsx compiles `import { headers } from 'next/headers'` to a property read on
 // the cached `require('next/headers')` object, so mutating that object here is
 // seen by every route handler.
+// Pengaman data: paksa test memakai database *_test SEBELUM lib/db dimuat (dotenv tidak menimpa env yang sudah ada).
+process.env.DATABASE_URL = require('./test-db-url').resolveTestDatabaseUrl();
+
 const headersMod = require('next/headers');
 headersMod.headers = async () => new Headers();
 headersMod.cookies = async () => ({ get: () => undefined, getAll: () => [] });

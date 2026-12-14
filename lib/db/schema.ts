@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, boolean, index, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, boolean, index, integer, json } from "drizzle-orm/pg-core";
 import { pgEnum } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -94,6 +94,7 @@ export const berita = pgTable("berita", {
   desc: text("desc").notNull(),
   content: text("content"),
   slug: text("slug"),
+  galeri: json("galeri").$type<string[]>(), // maks 4 URL gambar pelengkap (opsional)
   createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
   updatedById: text("updated_by_id").references(() => user.id, { onDelete: "set null" }),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

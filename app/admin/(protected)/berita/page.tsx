@@ -6,6 +6,7 @@ import Image from "next/image";
 import ImageUpload from "@/app/admin/components/ImageUpload";
 import RichTextEditor from "@/components/rich-text-editor";
 import { formatRelative } from "@/lib/relative-time";
+import { isUrlGambar } from "@/lib/url-gambar";
 
 const DEFAULT_BERITA = [
   {
@@ -54,6 +55,7 @@ export default function AdminBerita() {
   const [tag, setTag] = useState("Sosial");
   const [author, setAuthor] = useState("Admin");
   const [img, setImg] = useState("");
+  const [galeri, setGaleri] = useState<string[]>(["", "", "", ""]);
   const [content, setContent] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
@@ -89,6 +91,7 @@ export default function AdminBerita() {
     setTag("Sosial");
     setAuthor("Admin");
     setImg("");
+    setGaleri(["", "", "", ""]);
     setContent("");
     setIsModalOpen(true);
   };
@@ -100,6 +103,8 @@ export default function AdminBerita() {
     setTag(item.tag);
     setAuthor(item.author);
     setImg(item.img || "");
+    const g = Array.isArray(item.galeri) ? item.galeri : [];
+    setGaleri([g[0] || "", g[1] || "", g[2] || "", g[3] || ""]);
     setContent(item.content || item.desc || "");
     setIsModalOpen(true);
   };
@@ -136,7 +141,7 @@ export default function AdminBerita() {
       return;
     }
 
-    const payload = { title, tag, author, img, desc: content, content };
+    const payload = { title, tag, author, img, desc: content, content, galeri: galeri.filter(Boolean) };
 
     try {
       setSubmitting(true);
@@ -270,14 +275,17 @@ export default function AdminBerita() {
                   >
                     <td className="px-6 py-3">
                       <div className="w-12 h-12 rounded-lg overflow-hidden relative bg-gray-100 border border-gray-200">
-                        <Image
-                          src={item.img}
-                          alt="thumb"
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                          referrerPolicy="no-referrer"
-                        />
+                        {/* src tidak valid (mis. data lama "i") membuat next/image melempar Invalid URL */}
+                        {isUrlGambar(item.img) && (
+                          <Image
+                            src={item.img}
+                            alt="thumb"
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                            referrerPolicy="no-referrer"
+                          />
+                        )}
                       </div>
                     </td>
                     <td className="px-6 py-4 font-semibold text-gray-900 whitespace-normal min-w-[200px]">
@@ -409,6 +417,33 @@ export default function AdminBerita() {
                 onChange={(url) => setImg(url)}
                 label="Foto Thumbnail Berita (Maksimal 2MB)"
               />
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                  Gambar Pelengkap (maks. 4, tampil di detail berita)
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {galeri.map((g, i) => (
+                    <div key={i} className="relative">
+                      <ImageUpload
+                        value={g}
+                        onChange={(url) => setGaleri((prev) => prev.map((v, idx) => (idx === i ? url : v)))}
+                        label={"Gambar " + (i + 1)}
+                      />
+                      {g && (
+                        <button
+                          type="button"
+                          onClick={() => setGaleri((prev) => prev.map((v, idx) => (idx === i ? "" : v)))}
+                          className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-600 z-10"
+                          aria-label={"Hapus gambar pelengkap " + (i + 1)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase mb-1">

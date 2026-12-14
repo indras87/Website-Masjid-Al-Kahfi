@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
-import { Share2, Copy, MessageCircle, Twitter, Facebook, ArrowLeft } from "lucide-react";
+import { Share2, Copy, MessageCircle, Twitter, Facebook, ArrowLeft, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { FALLBACK_BERITA, FALLBACK_GALERI } from "../_fallback";
+import { isUrlGambar } from "@/lib/url-gambar";
 
 /** Halaman detail berita yang menampilkan konten lengkap dan tombol berbagi artikel. */
 export default function BeritaDetailPage() {
@@ -12,6 +13,8 @@ export default function BeritaDetailPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [zoom, setZoom] = useState<number | null>(null); // indeks di semuaGambar
+  const sentuhX = useRef<number | null>(null);
 
   const slugParam = params.slug as string;
 
@@ -29,7 +32,9 @@ export default function BeritaDetailPage() {
           const json = await res.json();
           setData(json);
         } else {
-          console.error("Failed to fetch berita detail");
+          // API tidak punya berita ini (mis. konten fallback): cocokkan data fallback lokal.
+          const fb = FALLBACK_BERITA.find((b) => b.slug === slugParam);
+          if (fb) setData(fb);
         }
       } catch (e) {
         console.error(e);
@@ -74,6 +79,29 @@ export default function BeritaDetailPage() {
     );
   };
 
+  const sumberGaleri: unknown[] = Array.isArray(data?.galeri) && data.galeri.length > 0 ? data.galeri : FALLBACK_GALERI;
+  const galeriPelengkap: string[] = sumberGaleri
+    .filter(isUrlGambar)
+    .slice(0, 4);
+  // Semua gambar artikel (utama + galeri, tanpa duplikat) untuk navigasi di pratinjau.
+  const semuaGambar: string[] = Array.from(new Set([data?.img, ...galeriPelengkap].filter(isUrlGambar)));
+
+  /** Pindah gambar di pratinjau secara melingkar (delta -1 / +1). */
+  const geser = (delta: number) =>
+    setZoom((z) => (z === null ? z : (z + delta + semuaGambar.length) % semuaGambar.length));
+
+  /** Pratinjau: Escape menutup, panah kiri/kanan berpindah gambar. */
+  useEffect(() => {
+    if (zoom === null) return;
+    const tombol = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoom(null);
+      else if (e.key === "ArrowLeft") geser(-1);
+      else if (e.key === "ArrowRight") geser(1);
+    };
+    document.addEventListener("keydown", tombol);
+    return () => document.removeEventListener("keydown", tombol);
+  }, [zoom, semuaGambar.length]); // eslint-disable-line react-hooks/exhaustive-deps -- geser hanya memakai setZoom & panjang daftar
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -101,17 +129,14 @@ export default function BeritaDetailPage() {
   return (
     <div className="pb-16">
       <div className="max-w-4xl mx-auto px-4 pt-8">
-        {data.img && (
-          <div className="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden mb-8 border border-gray-100">
-            <Image
-              src={data.img}
-              alt={data.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 896px"
-              className="object-cover"
-              priority
-            />
-          </div>
+        {isUrlGambar(data.img) && (
+          /* eslint-disable-next-line @next/next/no-img-element -- rasio asli gambar tidak diketahui; img polos menampilkan gambar utuh tanpa terpotong */
+          <img
+            src={data.img}
+            alt={data.title}
+            className="w-full h-auto rounded-2xl mb-8 border border-gray-100 cursor-zoom-in"
+            onClick={() => setZoom(semuaGambar.indexOf(data.img))}
+          />
         )}
 
         {/* Header Info */}
@@ -136,6 +161,76 @@ export default function BeritaDetailPage() {
           className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl text-gray-700 leading-relaxed mb-12"
           dangerouslySetInnerHTML={{ __html: data.content || data.desc }}
         />
+
+        {/* Galeri pelengkap: klik untuk memperbesar */}
+        {galeriPelengkap.length > 0 && (
+          <section className="mb-12">
+            <h2 className="font-serif text-xl font-bold text-emerald-950 mb-4">Galeri Dokumentasi</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {galeriPelengkap.map((src, i) => (
+                /* eslint-disable-next-line @next/next/no-img-element -- dimensi remote tidak diketahui */
+                <img
+                  key={i}
+                  src={src}
+                  alt={"Dokumentasi " + (i + 1)}
+                  className="w-full h-32 sm:h-36 object-cover rounded-xl border border-gold-100 cursor-zoom-in hover:opacity-90 transition"
+                  onClick={() => setZoom(semuaGambar.indexOf(src))}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Pratinjau gambar diperbesar */}
+        {zoom !== null && semuaGambar[zoom] && (
+          <div
+            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+            onClick={() => setZoom(null)}
+            onTouchStart={(e) => { sentuhX.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              // Geser jari >50px: kiri = berikutnya, kanan = sebelumnya.
+              const dx = e.changedTouches[0].clientX - (sentuhX.current ?? 0);
+              if (semuaGambar.length > 1 && Math.abs(dx) > 50) geser(dx < 0 ? 1 : -1);
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pratinjau gambar"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={semuaGambar[zoom]} alt={"Gambar " + (zoom + 1) + " dari " + semuaGambar.length} className="max-w-full max-h-full object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
+            <button
+              type="button"
+              onClick={() => setZoom(null)}
+              aria-label="Tutup"
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25"
+            >
+              <X size={20} />
+            </button>
+            {semuaGambar.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); geser(-1); }}
+                  aria-label="Gambar sebelumnya"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); geser(1); }}
+                  aria-label="Gambar berikutnya"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25"
+                >
+                  <ChevronRight size={24} />
+                </button>
+                <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs font-semibold text-white bg-black/50 px-3 py-1 rounded-full">
+                  {zoom + 1} / {semuaGambar.length}
+                </span>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Share Section */}
         <div className="bg-white border border-gray-200 rounded-xl p-6 mb-8">

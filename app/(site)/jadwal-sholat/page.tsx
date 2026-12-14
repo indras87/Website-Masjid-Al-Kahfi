@@ -2,12 +2,20 @@
 
 import React, { useState, useEffect } from "react";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
-import { computeNextPrayer, computeCurrentPrayer } from "@/lib/prayer-times";
+import { computeNextPrayer, computeCurrentPrayer, formatHijri } from "@/lib/prayer-times";
+import { JadwalBulananView } from "@/components/jadwal-bulanan-view";
+import { JadwalImsakiyahView } from "@/components/jadwal-imsakiyah-view";
 
 /** Halaman jadwal sholat real-time dengan highlight sholat aktif dan simulasi timer iqomah. */
 export default function JadwalSholatPage() {
   const { times, loading, source } = usePrayerTimes();
   const [iqomahTime, setIqomahTime] = useState("00:00");
+  const [hijri, setHijri] = useState("");
+  const [mode, setMode] = useState<"bulanan" | "imsakiyah">("bulanan");
+
+  useEffect(() => {
+    setHijri(formatHijri(new Date()));
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -29,6 +37,8 @@ export default function JadwalSholatPage() {
 
   const current = loading ? null : computeCurrentPrayer(times, new Date());
 
+
+
   return (
     <div className="pb-16">
       <div className="bg-emerald-900 text-white py-16 text-center relative overflow-hidden border-b-4 border-gold-500">
@@ -40,12 +50,16 @@ export default function JadwalSholatPage() {
           <p className="text-gold-300 mt-2 font-medium">
             Data real-time wilayah Cikoneng, Bojongsoang, Kab. Bandung
           </p>
+          <p className="text-emerald-100 mt-1 text-sm">
+            {new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date())}
+            {hijri ? " · " + hijri : ""}
+          </p>
           <span className="inline-block mt-3 bg-emerald-900 text-gold-300 px-3 py-1.5 rounded-full text-xs font-mono border border-gold-500/30">
             Sumber: {source === "gps" ? "Lokasi Anda (GPS)" : "Lokasi Masjid (Cikoneng)"}
           </span>
         </div>
       </div>
-      <div className="max-w-5xl mx-auto px-4 py-16 space-y-12">
+      <div className="max-w-5xl mx-auto px-4 py-16 space-y-12 print:hidden">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
           {Object.entries(times).map(([name, time]) => (
             <div
@@ -100,6 +114,38 @@ export default function JadwalSholatPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Jadwal lengkap: sebulan (default) / imsakiyah — tanpa pindah halaman */}
+      <div id="jadwal-lengkap" className="max-w-5xl mx-auto px-4 pb-16 print:max-w-none print:px-0 print:pb-0">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <h3 className="font-serif text-2xl font-bold text-emerald-950">Jadwal Lengkap</h3>
+          <div className="print:hidden flex gap-2" role="tablist" aria-label="Pilih jenis jadwal">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "bulanan"}
+              onClick={() => setMode("bulanan")}
+              className={mode === "bulanan"
+                ? "bg-emerald-900 text-gold-300 font-semibold text-xs px-4 py-2 rounded-full"
+                : "bg-white border border-emerald-100 text-emerald-800 font-semibold text-xs px-4 py-2 rounded-full hover:bg-emerald-50"}
+            >
+              Sebulan
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "imsakiyah"}
+              onClick={() => setMode("imsakiyah")}
+              className={mode === "imsakiyah"
+                ? "bg-emerald-900 text-gold-300 font-semibold text-xs px-4 py-2 rounded-full"
+                : "bg-white border border-emerald-100 text-emerald-800 font-semibold text-xs px-4 py-2 rounded-full hover:bg-emerald-50"}
+            >
+              Imsakiyah Ramadhan
+            </button>
+          </div>
+        </div>
+        {mode === "bulanan" ? <JadwalBulananView /> : <JadwalImsakiyahView />}
       </div>
     </div>
   );

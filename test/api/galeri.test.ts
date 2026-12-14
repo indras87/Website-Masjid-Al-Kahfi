@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, after, beforeEach } from 'node:test';
 import { GET, POST } from '../../app/api/galeri/route';
-import { DELETE } from '../../app/api/galeri/[id]/route';
+import { DELETE, PUT } from '../../app/api/galeri/[id]/route';
 import { reset, closeDb, galeri, db, user } from '../helpers/db';
 import { auth } from '../../lib/auth';
 import { call } from '../helpers/request';
@@ -81,4 +81,32 @@ test('DELETE /api/galeri/[id] without session -> 401', async () => {
   currentSession = null;
   const { status } = await call(DELETE, { method: 'DELETE', params: { id: '1' } });
   assert.equal(status, 401);
+});
+
+test('PUT /api/galeri/[id] updates title, keeps img when not sent', async () => {
+  const [{ id }] = await db.insert(galeri).values({ title: 'Lama', img: 'https://example.com/a.png' }).returning();
+  const { status, body } = await call(PUT, { method: 'PUT', params: { id: String(id) }, body: { title: '  Baru  ' } });
+  assert.equal(status, 200);
+  assert.equal(body.title, 'Baru');
+  assert.equal(body.img, 'https://example.com/a.png');
+  assert.equal(body.updatedById, 'g1');
+});
+
+test('PUT /api/galeri/[id] replaces img when sent', async () => {
+  const [{ id }] = await db.insert(galeri).values({ title: 'T', img: 'https://example.com/a.png' }).returning();
+  const { body } = await call(PUT, { method: 'PUT', params: { id: String(id) }, body: { title: 'T', img: '/uploads/b.png' } });
+  assert.equal(body.img, '/uploads/b.png');
+});
+
+test('PUT /api/galeri/[id] blank title -> 400', async () => {
+  const [{ id }] = await db.insert(galeri).values({ title: 'T', img: 'x' }).returning();
+  const { status } = await call(PUT, { method: 'PUT', params: { id: String(id) }, body: { title: '   ' } });
+  assert.equal(status, 400);
+});
+
+test('PUT /api/galeri/[id] non-numeric -> 400, missing -> 404, no session -> 401', async () => {
+  assert.equal((await call(PUT, { method: 'PUT', params: { id: 'abc' }, body: { title: 'T' } })).status, 400);
+  assert.equal((await call(PUT, { method: 'PUT', params: { id: '999999' }, body: { title: 'T' } })).status, 404);
+  currentSession = null;
+  assert.equal((await call(PUT, { method: 'PUT', params: { id: '1' }, body: { title: 'T' } })).status, 401);
 });

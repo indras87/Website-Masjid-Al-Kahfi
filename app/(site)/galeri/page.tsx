@@ -15,9 +15,11 @@ const FALLBACK_GALERI = [
   "https://images.unsplash.com/photo-1590075865003-e48277faa558?auto=format&fit=crop&q=80&w=800",
 ];
 
+type FotoGaleri = { img: string; title: string };
+
 /** Halaman galeri yang menampilkan grid dokumentasi foto kegiatan masjid. */
 export default function GaleriPage() {
-  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [galleryImages, setGalleryImages] = useState<FotoGaleri[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -27,13 +29,13 @@ export default function GaleriPage() {
         const res = await fetch("/api/galeri");
         if (res.ok) {
           const json = await res.json();
-          setGalleryImages(json.map((g: any) => g.img));
+          setGalleryImages(json.map((g: any) => ({ img: g.img, title: g.title || "" })));
         } else {
-          setGalleryImages(FALLBACK_GALERI);
+          setGalleryImages(FALLBACK_GALERI.map((img) => ({ img, title: "" })));
         }
       } catch (e) {
         console.error("Gagal memuat galeri:", e);
-        setGalleryImages(FALLBACK_GALERI);
+        setGalleryImages(FALLBACK_GALERI.map((img) => ({ img, title: "" })));
       }
     };
 
@@ -90,17 +92,17 @@ export default function GaleriPage() {
       </div>
       <div className="max-w-6xl mx-auto px-4 py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {galleryImages.map((img, idx) => (
+          {galleryImages.map(({ img, title }, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setLightboxIndex(idx)}
-              aria-label={`Perbesar foto galeri ${idx + 1}`}
+              aria-label={`Perbesar foto: ${title || "galeri " + (idx + 1)}`}
               className="group relative overflow-hidden rounded-xl cursor-pointer h-40 sm:h-48"
             >
               <Image
                 src={img}
-                alt={`Galeri ${idx}`}
+                alt={title || `Galeri ${idx + 1}`}
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover group-hover:scale-105 transition duration-300"
@@ -108,6 +110,11 @@ export default function GaleriPage() {
               <div className="absolute inset-0 bg-emerald-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
                 <ZoomIn className="text-white w-8 h-8" />
               </div>
+              {title && (
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6 text-left text-xs font-semibold text-white line-clamp-2">
+                  {title}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -148,17 +155,30 @@ export default function GaleriPage() {
 
           {/* Foto yang diperbesar */}
           <div
-            className="relative w-full max-w-5xl h-[80vh] px-14"
+            className="flex w-full max-w-5xl flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
-              src={galleryImages[lightboxIndex as number]}
-              alt={`Galeri ${lightboxIndex! + 1}`}
-              fill
-              sizes="100vw"
-              className="object-contain"
-              priority
-            />
+            <div className="relative h-[75vh] w-full px-14">
+              <Image
+                src={galleryImages[lightboxIndex as number].img}
+                alt={galleryImages[lightboxIndex as number].title || `Galeri ${lightboxIndex! + 1}`}
+                fill
+                sizes="100vw"
+                className="object-contain"
+                priority
+              />
+            </div>
+            {/* Judul / keterangan dari admin */}
+            <div className="mt-3 max-w-3xl px-14 text-center text-white">
+              {galleryImages[lightboxIndex as number].title && (
+                <p className="font-serif text-lg font-semibold leading-snug">
+                  {galleryImages[lightboxIndex as number].title}
+                </p>
+              )}
+              <p className="mt-1 text-xs text-white/60">
+                {lightboxIndex! + 1} / {galleryImages.length}
+              </p>
+            </div>
           </div>
 
           {/* Tombol berikutnya */}

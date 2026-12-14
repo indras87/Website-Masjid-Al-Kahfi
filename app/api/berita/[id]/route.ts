@@ -4,6 +4,7 @@ import { berita } from '@/lib/db/schema';
 import { eq, like, and, ne } from 'drizzle-orm';
 import { generateSlug, slugify, uniqueSlug } from '@/lib/slug';
 import { withActorNames, getActor } from '@/lib/audit';
+import { isUrlGambar } from '@/lib/url-gambar';
 
 /**
  * Mengambil detail berita. Parameter route `[id]` dapat berupa:
@@ -69,7 +70,7 @@ export async function PUT(
 
     const { id } = await params;
     const body = await request.json();
-    const { title, tag, author, img, desc: description, content } = body;
+    const { title, tag, author, img, desc: description, content, galeri } = body;
 
     const numericId = parseInt(id, 10);
     if (isNaN(numericId)) {
@@ -92,6 +93,7 @@ export async function PUT(
         desc: description,
         content: content || description,
         slug,
+        galeri: sanitizeGaleri(galeri),
         updatedById: actor?.id ?? null,
         updatedAt: new Date(),
       })
@@ -137,4 +139,16 @@ export async function DELETE(
     console.error('Error deleting berita:', error);
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
   }
+
+
+}
+
+/** Menyaring input galeri: hanya URL string, maksimal 4, buang yang kosong. */
+function sanitizeGaleri(input: unknown): string[] | null {
+  if (!Array.isArray(input)) return null;
+  const bersih = input
+    .filter(isUrlGambar)
+    .map((g) => g.trim())
+    .slice(0, 4);
+  return bersih.length > 0 ? bersih : null;
 }

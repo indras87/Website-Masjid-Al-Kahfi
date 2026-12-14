@@ -335,6 +335,11 @@ Pengujian menggunakan runner bawaan **Node.js** via `tsx`:
 npm test          # = tsx --test
 ```
 
+> **Database test terpisah.** Test mengosongkan tabel, jadi `npm test` otomatis memakai database
+> `<nama DATABASE_URL>_test` (mis. `alkahfi_db_test`) yang dibuat dan disinkronkan skemanya oleh
+> `pretest`. Database dev tidak disentuh. Ganti lewat `TEST_DATABASE_URL`; nama database wajib
+> berakhiran `_test`, kalau tidak test menolak berjalan.
+
 File test berada di folder `test/` dan mengikuti pola `*.test.ts`:
 
 ```
