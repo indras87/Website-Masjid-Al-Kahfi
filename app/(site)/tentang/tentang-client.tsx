@@ -259,9 +259,9 @@ export default function TentangPage() {
       <div className="bg-emerald-900 text-white py-16 text-center relative overflow-hidden border-b-4 border-gold-500">
         <div className="absolute inset-0 opacity-15 islamic-pattern"></div>
         <div className="relative z-10 max-w-7xl mx-auto px-4">
-          <h2 className="font-serif text-4xl font-bold">
+          <h1 className="font-serif text-4xl font-bold">
             Tentang Masjid Al-Kahfi
-          </h2>
+          </h1>
           <p className="text-gold-300 mt-2 font-medium">
             Sejarah, Visi, Misi, Kepengurusan & Fasilitas Lengkap
           </p>

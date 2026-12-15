@@ -51,7 +51,7 @@ export default function KontakPage() {
       <div className="bg-emerald-900 text-white py-16 text-center relative overflow-hidden border-b-4 border-gold-500">
         <div className="absolute inset-0 opacity-15 islamic-pattern"></div>
         <div className="relative z-10 max-w-7xl mx-auto px-4">
-          <h2 className="font-serif text-4xl font-bold">Hubungi Kami</h2>
+          <h1 className="font-serif text-4xl font-bold">Hubungi Kami</h1>
           <p className="text-gold-300 mt-2 font-medium">
             Layanan Informasi Terpadu & Layanan Sosial Darurat
           </p>
@@ -119,6 +119,7 @@ export default function KontakPage() {
             {loaded ? (
               <iframe
                 src={contactData.googleMapsUrl}
+                title="Peta lokasi Masjid Al-Kahfi Cikoneng"
                 className="absolute inset-0 w-full h-full"
                 style={{ border: 0 }}
                 allowFullScreen

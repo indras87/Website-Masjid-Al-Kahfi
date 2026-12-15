@@ -276,7 +276,7 @@ export default function BerandaPage() {
   const { wilayah, loading: wilayahLoading } = useWilayah(source === "gps" ? coords : null);
   const [activitiesData, setActivitiesData] = useState<any[]>([]);
   const [newsData, setNewsData] = useState<any[]>([]);
-  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [galleryImages, setGalleryImages] = useState<{ img: string; title: string }[]>([]);
   const [countdownText, setCountdownText] = useState("Menghitung mundur...");
   const [iqomahTime, setIqomahTime] = useState("00:00");
   const [dbLoading, setDbLoading] = useState(true);
@@ -346,15 +346,15 @@ export default function BerandaPage() {
         const galeriRes = await fetch("/api/galeri");
         if (galeriRes.ok) {
           const galeriJson = await galeriRes.json();
-          setGalleryImages(galeriJson.map((g: any) => g.img));
+          setGalleryImages(galeriJson.map((g: any) => ({ img: g.img, title: g.title || "" })));
         } else {
-          setGalleryImages(FALLBACK_GALERI);
+          setGalleryImages(FALLBACK_GALERI.map((img) => ({ img, title: "" })));
         }
       } catch (error) {
         console.error("Error fetching landing page data:", error);
         setNewsData(FALLBACK_BERITA);
         setActivitiesData(FALLBACK_KEGIATAN);
-        setGalleryImages(FALLBACK_GALERI);
+        setGalleryImages(FALLBACK_GALERI.map((img) => ({ img, title: "" })));
       } finally {
         setDbLoading(false);
       }
@@ -461,12 +461,12 @@ export default function BerandaPage() {
           <p className="text-gold-300 font-serif italic text-lg sm:text-xl mb-3 tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
-          <h2 className="font-serif text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight mb-6 drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)]">
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight mb-6 drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)]">
             Selamat Datang di <br />
             <span className="text-gold-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
               Masjid Al-Kahfi Cikoneng
             </span>
-          </h2>
+          </h1>
           <p className="text-base sm:text-lg md:text-xl text-emerald-50 max-w-3xl mx-auto mb-10 leading-relaxed font-light drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
             Pusat Pembinaan Keimanan, Pemberdayaan Sosial Ekonomi Umat,
             dan Pendidikan Karakter Islami di Wilayah Cikoneng,
@@ -625,14 +625,14 @@ export default function BerandaPage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {dbLoading && <SkeletonGrid count={4} className="contents" itemClassName="h-40 sm:h-48 rounded-xl" />}
-          {galleryImages.slice(0, 4).map((img, idx) => (
+          {galleryImages.slice(0, 4).map((g, idx) => (
             <div
               key={idx}
               className="group relative overflow-hidden rounded-xl cursor-pointer h-40 sm:h-48"
             >
               <Image
-                src={img}
-                alt={`Preview Galeri ${idx}`}
+                src={g.img}
+                alt={g.title || "Dokumentasi kegiatan Masjid Al-Kahfi Cikoneng"}
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover group-hover:scale-105 transition duration-300"

@@ -13,6 +13,7 @@ export const metadata: Metadata = buildMetadata({
 export default function GamesPage() {
   return (
     <div className="px-1 pt-3 pb-2 lg:px-4 lg:pt-4 lg:pb-4">
+      <h1 className="sr-only">Games Kebun Barokah</h1>
       <KebunBarokahGame />
     </div>
   );
