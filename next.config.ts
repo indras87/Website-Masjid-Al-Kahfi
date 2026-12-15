@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
     ],
     dangerouslyAllowSVG: true,
   },
+  async redirects() {
+    return [{ source: '/', destination: '/beranda', permanent: true }];
+  },
   output: 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
