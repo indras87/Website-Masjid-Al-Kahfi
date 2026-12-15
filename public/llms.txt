@@ -1,0 +1,21 @@
+# Masjid Al-Kahfi Cikoneng
+
+> Situs resmi Masjid Al-Kahfi Cikoneng, Bojongsoang, Kabupaten Bandung, Jawa Barat. Berisi jadwal sholat (metode Kemenag RI), kajian dan kegiatan rutin, berita DKM, galeri, program galang dana, donatur tetap, tabungan qurban, dan informasi infaq/zakat.
+
+- Alamat: Jl. Cikoneng No.15, Cikoneng, Bojongsoang, Kab. Bandung, Jawa Barat 40288
+- Telepon/WhatsApp: +62 851-5862-2343
+- Email: alkahfi.cikoneng@gmail.com
+- Koordinat: -6.9856, 107.6589
+
+## Halaman utama
+- [Beranda](https://masjid-alkahfi.id/beranda)
+- [Jadwal Sholat](https://masjid-alkahfi.id/jadwal-sholat): jadwal harian, sebulan, dan imsakiyah Ramadhan untuk lokasi masjid
+- [Kegiatan & Kajian](https://masjid-alkahfi.id/kegiatan)
+- [Berita](https://masjid-alkahfi.id/berita) — juga tersedia sebagai [RSS](https://masjid-alkahfi.id/feed.xml)
+- [Galang Dana](https://masjid-alkahfi.id/campaign)
+- [Infaq, Sedekah & Zakat](https://masjid-alkahfi.id/donasi)
+- [Tentang Masjid](https://masjid-alkahfi.id/tentang)
+- [Kontak & Lokasi](https://masjid-alkahfi.id/kontak)
+
+## Lainnya
+- [Sitemap](https://masjid-alkahfi.id/sitemap.xml)
