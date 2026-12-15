@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Admin Dashboard - Masjid Al-Kahfi',
+  title: { absolute: 'Admin Dashboard - Masjid Al-Kahfi' }, // tanpa template judul situs publik
   robots: { index: false, follow: false },
 };
 

@@ -19,6 +19,10 @@ const navLinks = [
   { id: "berita", label: "Berita" },
   { id: "galeri", label: "Galeri" },
   { id: "kontak", label: "Kontak" },
+  // Sub-menu Donasi di header hanya dirender saat dibuka → tautkan di sini agar bisa dirayap.
+  { id: "campaign", label: "Galang Dana" },
+  { id: "donatur-tetap", label: "Donatur Tetap" },
+  { id: "tabungan-qurban", label: "Tabungan Qurban" },
 ];
 
 /** Footer situs publik berisi identitas masjid, peta navigasi, dan tautan media sosial. */

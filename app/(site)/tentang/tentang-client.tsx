@@ -395,9 +395,14 @@ export default function TentangPage() {
             <h3 className="font-serif text-xl font-bold text-gold-300 mb-4 flex items-center gap-2">
               <Eye /> Visi Kami
             </h3>
-            <p className="text-emerald-50 leading-relaxed font-light text-sm md:text-base">
-              {loaded ? <>&quot;{visiMisi.visi}&quot;</> : <SkeletonLines lines={3} className="opacity-30" />}
-            </p>
+            {/* Skeleton (div) tidak boleh di dalam <p> — HTML tidak valid → hydration error saat SSR */}
+            {loaded ? (
+              <p className="text-emerald-50 leading-relaxed font-light text-sm md:text-base">
+                &quot;{visiMisi.visi}&quot;
+              </p>
+            ) : (
+              <SkeletonLines lines={3} className="opacity-30" />
+            )}
           </div>
           <div className="bg-white rounded-2xl p-8 border border-gold-200 shadow-md">
             <h3 className="font-serif text-xl font-bold text-emerald-950 mb-4 flex items-center gap-2">
