@@ -4,12 +4,11 @@ import React from "react";
 import { LayoutHeader } from "@/components/layout-header";
 import { Footer } from "@/components/layout-footer";
 import { ThemeSettings } from "@/components/layout-theme";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 /** Kerangka utama situs publik yang menyusun header, footer, dan pengaturan tema. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   /** Menentukan tab navigasi yang aktif berdasarkan path URL saat ini. */
   const getActiveTab = () => {
@@ -18,27 +17,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return segments[0] || "beranda";
   };
 
-  /** Mengarahkan pengguna ke rute yang sesuai dengan tab navigasi yang dipilih. */
-  const handleNav = (tab: string) => {
-    if (tab === "beranda") {
-      router.push("/beranda");
-    } else if (tab === "donasi") {
-      router.push("/donasi");
-    } else if (tab === "donatur-tetap") {
-      router.push("/donatur-tetap");
-    } else if (tab === "campaign") {
-      router.push("/campaign");
-    } else {
-      router.push(`/${tab}`);
-    }
-  };
-
   return (
     <>
-      <LayoutHeader activeTab={getActiveTab()} onNav={handleNav}>
+      <LayoutHeader activeTab={getActiveTab()}>
         {children}
       </LayoutHeader>
-      <Footer onNav={handleNav} />
+      <Footer />
       <ThemeSettings />
     </>
   );
