@@ -23,6 +23,7 @@ Antarmuka dirancang modern, responsif, dan interaktif untuk memberikan pengalama
 - [Menjalankan Aplikasi](#menjalankan-aplikasi)
 - [Testing](#testing)
 - [Mode TV](#mode-tv)
+- [SEO](#seo)
 - [Diagram Alur](#diagram-alur)
 
 ---
@@ -117,9 +118,11 @@ website_masjid_alkahfi/
 │   │   ├── profil/, kontak/, donasi/, pengaturan/
 │   │   ├── users/, upload/
 │   │   └── .../[id]/            # Endpoint item (GET/PUT/DELETE per entitas)
+│   ├── og.png/route.tsx         # Gambar Open Graph default (1200×630, next/og)
+│   ├── feed.xml/route.ts        # RSS 2.0 berita
+│   ├── robots.ts, sitemap.ts, manifest.ts   # Berkas SEO
 │   ├── globals.css              # Styling global & CSS variables tema
-│   ├── layout.tsx               # Root layout (HTML skeleton, font, metadata)
-│   └── page.tsx                 # Root redirect → /beranda
+│   └── layout.tsx               # Root layout (HTML skeleton, font, metadata)
 ├── components/                  # Komponen UI reusable lintas halaman
 │   ├── app-shell.tsx
 │   ├── layout-header.tsx        # Navbar publik
@@ -134,6 +137,8 @@ website_masjid_alkahfi/
 │   ├── use-prayer-times.ts      # Jadwal sholat (default masjid; `gps: true` hanya beranda)
 │   └── use-wilayah.ts           # Nama wilayah dari koordinat GPS (cache 30 hari)
 ├── lib/                         # Logika aplikasi (non-UI)
+│   ├── seo/                     # site.ts, metadata.ts (buildMetadata), jsonld.ts, rss.ts
+│   ├── queries/                 # berita.ts, campaign.ts (query bersama halaman & API)
 │   ├── db/
 │   │   ├── schema.ts            # Definisi seluruh tabel Drizzle
 │   │   ├── index.ts             # Koneksi DB (postgres-js + Drizzle)
@@ -153,7 +158,7 @@ website_masjid_alkahfi/
 │   ├── relative-time.ts         # Format waktu relatif
 │   └── utils.ts                 # Utilitas umum (cn, dll)
 ├── drizzle/                     # Output migrasi Drizzle Kit
-├── public/                      # Aset statis & folder uploads/
+├── public/                      # Aset statis, folder uploads/, llms.txt
 ├── assets/                      # Aset mentah (gambar, dll)
 ├── test/                        # Unit & integrasi test (tsx --test, DB `*_test` terpisah)
 │   ├── api/                     # Route handler (berita, galeri, dll.)
@@ -384,6 +389,36 @@ Halaman `/tv` dirancang untuk TV/monitor di dalam masjid (landscape 16:9, tanpa 
 6. Internet putus: jam dan hitung mundur tetap jalan memakai jadwal yang sudah termuat (cache `localStorage` hari itu); slide dan running text berhenti diperbarui.
 
 Halaman memuat ulang sendiri tiap 00:05 (jadwal hari baru) dan memperbarui slide/running text tiap 10 menit.
+
+---
+
+## SEO
+
+Optimasi SEO situs publik `https://masjid-alkahfi.id`:
+
+- **Metadata per halaman** lewat `buildMetadata` di `lib/seo/metadata.ts` (title, description, canonical, Open Graph, Twitter Card, RSS alternate). Domain diatur di `lib/seo/site.ts` (`SITE_URL`).
+- **JSON-LD**: `Mosque` di semua halaman publik, `NewsArticle` + `BreadcrumbList` di detail berita, `BreadcrumbList` di detail campaign.
+- **Berkas SEO**: sitemap `/sitemap.xml`, robots `/robots.txt` (`/admin`, `/api`, `/tv` diblokir; crawler AI diizinkan), RSS `/feed.xml`, `/llms.txt`, gambar OG `/og.png`, manifest `/manifest.webmanifest`.
+- **noindex**: area admin dan `/tv`.
+- **Redirect permanen**: `/` → `/beranda` (308).
+
+### Mendaftarkan ke Google Search Console
+
+1. Buka search.google.com/search-console → *Add property* → **Domain** `masjid-alkahfi.id`.
+2. Salin record TXT yang diberikan, lalu tambahkan di DNS registrar domain.
+3. Klik *Verify*.
+4. Buka menu *Sitemaps* → kirim `https://masjid-alkahfi.id/sitemap.xml`.
+
+### Bing Webmaster Tools
+
+Masuk ke Bing Webmaster Tools → *Import from Google Search Console*.
+
+### Cek pratinjau
+
+- Rich Results Test (search.google.com/test/rich-results) untuk satu URL berita.
+- Pratinjau WhatsApp/Facebook memakai `og:image`; cache Facebook bisa disegarkan lewat Sharing Debugger.
+
+**Pengingat:** perbarui hotline di `/admin/kontak-donasi` ke `+62 851-5862-2343` bila belum.
 
 ---
 

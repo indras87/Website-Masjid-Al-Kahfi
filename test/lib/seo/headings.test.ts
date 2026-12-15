@@ -28,5 +28,5 @@ test('header, footer, dan layout tidak memuat <h1>', () => {
 
 test('semua <iframe> publik punya title', () => {
   const kontak = readFileSync('app/(site)/kontak/kontak-client.tsx', 'utf8');
-  assert.ok(/<iframe[^>]*title=/s.test(kontak));
+  assert.ok(/<iframe[^>]*title=/.test(kontak));
 });
