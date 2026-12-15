@@ -186,7 +186,7 @@ export function LayoutHeader({
                   <Link
                     key={link.id}
                     href={`/${link.id}`}
-                    className={`px-3 py-2 rounded-md text-sm font-semibold transition duration-150 ${activeTab === link.id ? "text-gold-500 border-b-2 border-gold-500" : "text-gray-600 hover:text-gold-600"}`}
+                    className={`px-3 py-2 rounded-md text-sm font-semibold text-center transition duration-150 ${activeTab === link.id ? "text-gold-500 border-b-2 border-gold-500" : "text-gray-600 hover:text-gold-600"}`}
                   >
                     {link.label}
                   </Link>
@@ -194,7 +194,7 @@ export function LayoutHeader({
               )}
               <Link
                 href="/donasi"
-                className="ml-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow-md hover:shadow-lg hover:from-gold-600 hover:to-gold-700 transition transform hover:-translate-y-0.5 flex items-center gap-2"
+                className="ml-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white font-bold text-sm px-5 py-2.5 rounded-lg shadow-md hover:shadow-lg hover:from-gold-600 hover:to-gold-700 transition transform hover:-translate-y-0.5 flex items-center justify-center text-center gap-2"
               >
                 <HeartPulse size={16} /> Donasi & Infaq
               </Link>
