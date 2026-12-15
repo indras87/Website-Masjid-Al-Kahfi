@@ -1,7 +1,7 @@
 "use client";
 
 import { createAuthClient } from "better-auth/react";
-import { useState, useEffect, ReactNode } from "react";
+import { ReactNode } from "react";
 
 /** Menentukan URL dasar aplikasi untuk konfigurasi klien better-auth. */
 function getBaseUrl(): string {
@@ -33,17 +33,7 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-/** Provider pembungkus yang menunda render anak hingga klien ter-mount (mencegah hydration mismatch). */
+/** Provider pembungkus yang merender anak langsung (termasuk saat SSR untuk SEO). */
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return null;
-  }
-
   return <>{children}</>;
 }
