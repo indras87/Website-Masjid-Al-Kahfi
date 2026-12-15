@@ -7,7 +7,7 @@
 | **Induk** | `docs/IDEAS-RFM-2026-11-30-1826-roadmap-fitur.md` ide #2 |
 | **Target executor** | Junior programmer / AI model tier rendah |
 | **Stack** | Next.js 15 App Router (client component) · Tailwind v4 · motion · node:test |
-| **Status** | Ready to implement (setelah `PLAN-SEC`; `PLAN-LKT` tidak wajib) |
+| **Status** | ✅ IMPLEMENTED 2026-12-14 (branch `feat/mode-tv`) — dikerjakan **sebelum** `PLAN-SEC`; verifikasi manual sebagian belum dijalankan, lihat §10 |
 | **Estimasi** | 1–1,5 hari |
 | **Branch** | `feat/mode-tv` |
 | **Migrasi DB** | Tidak ada |
@@ -411,11 +411,11 @@ Kembalikan jam OS ke otomatis setelah uji.
 
 ## 7. Acceptance criteria
 
-- [ ] `/tv` menampilkan jam, tanggal Masehi + Hijriah, 6 waktu sholat (koordinat masjid, bukan GPS).
-- [ ] Fase menunggu → iqomah → sholat → menunggu berjalan otomatis sesuai `IQOMAH_MINUTES` & `SHOLAT_MINUTES`; Jum'at memakai fase khutbah.
-- [ ] Slide kegiatan aktif & campaign aktif berputar; running text tampil; konten refresh tiap 10 menit; halaman reload sendiri tiap 00:05.
-- [ ] Simulasi palsu di `/jadwal-sholat` sudah diganti.
-- [ ] Semua test baru lulus.
+- [x] `/tv` menampilkan jam, tanggal Masehi + Hijriah, 6 waktu sholat (koordinat masjid, bukan GPS).
+- [x] Fase menunggu → iqomah → sholat → menunggu berjalan otomatis sesuai `IQOMAH_MINUTES` & `SHOLAT_MINUTES`; Jum'at memakai fase khutbah. (Dicek dengan jam disimulasikan; belum dengan jam OS sungguhan.)
+- [x] Slide kegiatan aktif & campaign aktif berputar; running text tampil; konten refresh tiap 10 menit; halaman reload sendiri tiap 00:05. (Rotasi slide dan running text dicek; refresh 10 menit & reload 00:05 belum diamati langsung.)
+- [x] Simulasi palsu di `/jadwal-sholat` sudah diganti.
+- [x] Semua test baru lulus (`npm test` 203/203).
 
 ## 8. Keputusan desain & pertanyaan terbuka
 
@@ -431,3 +431,48 @@ Kembalikan jam OS ke otomatis setelah uji.
 - Slide "Saldo kas" dari `/api/laporan-kas` (setelah `PLAN-LKT`).
 - Slide "Petugas Jum'at" setelah fitur jadwal petugas (ide #6).
 - Durasi iqomah dari panel admin.
+
+---
+
+## 10. Catatan implementasi (diperbarui 2026-12-14)
+
+Dikerjakan sesuai plan; `npm test` 203/203, `tsc` bersih untuk kode aplikasi, `npm run build` sukses (`/tv` 6,6 kB).
+
+### 10.1 Perbedaan kecil dari rencana
+
+| Rencana | Realisasi | Alasan |
+|---|---|---|
+| Plan menyatakan dikerjakan setelah `PLAN-SEC` | Dikerjakan lebih dulu atas permintaan | `/tv` hanya memakai endpoint publik (GET), tidak bergantung pada perbaikan SEC |
+| Tombol "Layar penuh" di `bottom-16 right-4` | Di kanan atas (`top-2 right-2`, setengah transparan) | Posisi plan menutupi kotak waktu Isya |
+| Logo apa adanya | Logo dalam kotak putih bersudut membulat | Logo gelap hampir tak terlihat di latar `emerald-950` |
+| Jam memakai `toLocaleTimeString("id-ID")` | Ditambah `.replace(/\./g, ":")` | Locale `id-ID` memakai titik ("11.44.31"), bukan titik dua |
+| Slide diganti penuh tiap refresh | Slide lama dipertahankan bila refresh menghasilkan daftar kosong (mis. jaringan putus) | Mencegah layar berubah ke tagline saat internet putus sesaat |
+| Tagline bila tak ada slide | "Selamat datang di Masjid Al-Kahfi Cikoneng" | Teks tagline tidak ditentukan di plan |
+| Slide dengan `img` tidak valid | Kotak hijau dengan kaligrafi "الكهف" (memakai `isUrlGambar`) | Hindari gambar rusak di TV |
+
+### 10.2 Daftar file realisasi
+
+| Aksi | File |
+|---|---|
+| Modify | `lib/prayer-times.ts` — `IQOMAH_MINUTES`, `SHOLAT_MINUTES`, `JUMAT_MINUTES`, `TvPhase`, `computeTvPhase`, `formatCountdown` |
+| Modify | `test/lib/prayer-times.test.ts` — 10 test baru (fase TV + `formatCountdown`) |
+| Modify | `hooks/use-prayer-times.ts` — opsi `{ gps: false }` |
+| Create | `app/tv/page.tsx` |
+| Modify | `app/(site)/jadwal-sholat/page.tsx` — state `now` berdetak, kartu "Hitung Mundur" + tombol "Buka Mode TV", teks jeda dari `IQOMAH_MINUTES`; `hijri` kini diturunkan dari `now` |
+
+### 10.3 Verifikasi (§6)
+
+| # | Status |
+|---|---|
+| 1 | `npm test` & `tsc` ✅; `npm run lint` **tidak bisa dijalankan** (`@rushstack/eslint-patch` tidak cocok dengan ESLint 9.39, masalah lingkungan) |
+| 2 | ✅ 1920×1080 dan 1366×768 tanpa scrollbar (`scrollHeight == innerHeight`) |
+| 3 | ✅ dengan **jam disimulasikan** (override `Date` di browser): menunggu → iqomah (09:29) → sholat (layar hitam) → menunggu. Belum dengan jam OS sungguhan |
+| 4 | ✅ simulasi Jum'at: "Menuju Jum'at" → "Khutbah Jum'at" (11:50) → "Menuju Ashar" (12:30); kotak Dzuhur berlabel "Jum'at" |
+| 5 | Belum diuji (ubah running text di admin, tunggu 10 menit) |
+| 6 | Belum diuji (matikan Wi-Fi) |
+| 7 | ✅ tidak ada navbar/footer/tombol tema (`app/tv` di luar grup `(site)`) |
+| 8 | ✅ `/jadwal-sholat`: "Hitung Mundur 34:49 · Menuju adzan Isya", link `/tv` (`target="_blank"`) |
+| 9 | Belum diuji (memori ≥30 menit); semua `setInterval`/`setTimeout`/listener di `app/tv/page.tsx` dibersihkan di `return` efeknya |
+
+Database dev saat pengujian tidak berisi kegiatan/campaign, jadi slide diuji dengan respons `fetch` yang dipalsukan di browser.
+

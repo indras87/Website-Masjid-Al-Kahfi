@@ -177,3 +177,64 @@ export function tahunRamadhan(today: Date): number {
 export function tanggalKeDate(tanggal: string): Date {
   return new Date(tanggal + "T12:00:00+07:00");
 }
+
+// === Mode TV & hitung mundur iqomah (spec PLAN-TVM) ===
+
+/** Jeda adzan → iqomah per waktu sholat (menit). Konfirmasi ke DKM; ubah di sini bila berbeda. */
+export const IQOMAH_MINUTES = { subuh: 10, dzuhur: 10, ashar: 10, maghrib: 7, isya: 10 } as const;
+/** Lama layar "sholat sedang berlangsung" setelah iqomah (menit). */
+export const SHOLAT_MINUTES = 10;
+/** Lama layar "Khutbah Jum'at" dihitung dari waktu Dzuhur pada hari Jum'at (menit). */
+export const JUMAT_MINUTES = 45;
+
+export type WajibKey = keyof typeof IQOMAH_MINUTES;
+
+const WAJIB_ORDER: Array<{ name: string; key: WajibKey }> = [
+  { name: "Subuh", key: "subuh" },
+  { name: "Dzuhur", key: "dzuhur" },
+  { name: "Ashar", key: "ashar" },
+  { name: "Maghrib", key: "maghrib" },
+  { name: "Isya", key: "isya" },
+];
+
+export type TvPhase =
+  | { kind: "menunggu"; name: string; key: keyof PrayerTimes; secondsLeft: number }
+  | { kind: "iqomah"; name: string; key: WajibKey; secondsLeft: number }
+  | { kind: "sholat"; name: string; key: WajibKey; secondsLeft: number }
+  | { kind: "jumat"; name: string; key: "dzuhur"; secondsLeft: number };
+
+/**
+ * Fase layar TV pada detik `now` (waktu lokal perangkat, harus WIB).
+ * adzan → [iqomah countdown] → [sholat] → menunggu waktu berikutnya.
+ * Jum'at: Dzuhur diganti fase "jumat" selama JUMAT_MINUTES, tanpa iqomah.
+ */
+export function computeTvPhase(times: PrayerTimes, now: Date): TvPhase {
+  const mins = prayerTimesToMinutes(times);
+  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const isJumat = now.getDay() === 5;
+
+  for (const p of WAJIB_ORDER) {
+    const adzan = mins[p.key] * 60;
+    if (isJumat && p.key === "dzuhur") {
+      const end = adzan + JUMAT_MINUTES * 60;
+      if (nowSec >= adzan && nowSec < end) return { kind: "jumat", name: "Jum'at", key: "dzuhur", secondsLeft: end - nowSec };
+      continue;
+    }
+    const iqomah = adzan + IQOMAH_MINUTES[p.key] * 60;
+    const selesai = iqomah + SHOLAT_MINUTES * 60;
+    if (nowSec >= adzan && nowSec < iqomah) return { kind: "iqomah", name: p.name, key: p.key, secondsLeft: iqomah - nowSec };
+    if (nowSec >= iqomah && nowSec < selesai) return { kind: "sholat", name: p.name, key: p.key, secondsLeft: selesai - nowSec };
+  }
+
+  const next = computeNextPrayer(times, now);
+  return { kind: "menunggu", name: next.name, key: next.key, secondsLeft: next.minutes * 60 - nowSec };
+}
+
+/** 3725 → "01:02:05"; di bawah 1 jam → "MM:SS". */
+export function formatCountdown(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`;
+}

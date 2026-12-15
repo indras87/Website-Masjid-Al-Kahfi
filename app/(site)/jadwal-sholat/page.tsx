@@ -3,42 +3,30 @@
 import { Skeleton } from "@/components/skeleton";
 import React, { useState, useEffect } from "react";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
-import { computeNextPrayer, computeCurrentPrayer, formatHijri } from "@/lib/prayer-times";
+import Link from "next/link";
+import { computeTvPhase, computeCurrentPrayer, formatCountdown, formatHijri, IQOMAH_MINUTES } from "@/lib/prayer-times";
 import { JadwalBulananView } from "@/components/jadwal-bulanan-view";
 import { JadwalImsakiyahView } from "@/components/jadwal-imsakiyah-view";
 
-/** Halaman jadwal sholat real-time dengan highlight sholat aktif dan simulasi timer iqomah. */
+/** Halaman jadwal sholat real-time dengan highlight sholat aktif dan hitung mundur adzan/iqomah. */
 export default function JadwalSholatPage() {
   const { times, loading, source } = usePrayerTimes();
-  const [iqomahTime, setIqomahTime] = useState("00:00");
-  const [hijri, setHijri] = useState("");
   const [mode, setMode] = useState<"bulanan" | "imsakiyah">("bulanan");
+  const [now, setNow] = useState<Date | null>(null); // null sampai mount → hindari hydration mismatch
 
   useEffect(() => {
-    setHijri(formatHijri(new Date()));
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date();
-      const next = computeNextPrayer(times, now);
-      const currentMinTotal = now.getHours() * 60 + now.getMinutes();
-      const diff = next.minutes - currentMinTotal;
-      const mLeft = diff < 0 ? 0 : diff;
-
-      let minsRem = 9 - (mLeft % 10);
-      let secsRem = 59 - now.getSeconds();
-      if (minsRem < 0) minsRem = 0;
-      setIqomahTime(
-        `${String(minsRem).padStart(2, "0")}:${String(secsRem).padStart(2, "0")}`,
-      );
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [times]);
-
+  const hijri = now ? formatHijri(now) : "";
+  const phase = now && !loading ? computeTvPhase(times, now) : null;
   const current = loading ? null : computeCurrentPrayer(times, new Date());
 
-
+  const jedaIqomah = Object.entries(IQOMAH_MINUTES)
+    .map(([k, m]) => `${k[0].toUpperCase()}${k.slice(1)} ${m}`)
+    .join(", ");
 
   return (
     <div className="pb-16">
@@ -88,10 +76,8 @@ export default function JadwalSholatPage() {
                 Layanan Alert Adzan & Iqomah
               </h3>
               <p className="text-emerald-50 text-xs sm:text-sm leading-relaxed">
-                Fitur otomatisasi jam dinding pintar masjid mengacu pada
-                waktu digital di atas. Waktu jeda Iqomah rata-rata diset
-                10 menit setelah adzan berkumandang untuk sholat
-                rawatib.
+                Hitung mundur adzan dan iqomah mengacu pada waktu digital di
+                atas. Jeda iqomah: {jedaIqomah} menit.
               </p>
               <div className="flex flex-wrap gap-3">
                 <span className="bg-emerald-900 text-gold-300 px-3 py-1.5 rounded-full text-xs font-mono">
@@ -104,14 +90,33 @@ export default function JadwalSholatPage() {
             </div>
             <div className="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20 text-center">
               <p className="text-xs text-gold-300 uppercase font-semibold tracking-wider">
-                Simulasi Timer Iqomah
+                Hitung Mundur
               </p>
-              <div className="font-mono text-4xl sm:text-5xl font-bold text-white my-3">
-                {iqomahTime}
+              <div className="font-mono text-4xl sm:text-5xl font-bold text-white my-3 tabular-nums">
+                {phase && (phase.kind === "menunggu" || phase.kind === "iqomah")
+                  ? formatCountdown(phase.secondsLeft)
+                  : phase
+                    ? "—"
+                    : "--:--"}
               </div>
               <p className="text-xs text-emerald-200">
-                Menuju Iqomah Sholat Berikutnya
+                {!phase
+                  ? "Memuat jadwal…"
+                  : phase.kind === "menunggu"
+                    ? `Menuju adzan ${phase.name}`
+                    : phase.kind === "iqomah"
+                      ? `Menuju iqomah ${phase.name}`
+                      : phase.kind === "sholat"
+                        ? `Sholat ${phase.name} sedang berlangsung`
+                        : "Khutbah Jum'at sedang berlangsung"}
               </p>
+              <Link
+                href="/tv"
+                target="_blank"
+                className="inline-block mt-4 bg-gold-500 hover:bg-gold-400 text-emerald-950 font-bold text-xs px-4 py-2 rounded-full transition"
+              >
+                Buka Mode TV
+              </Link>
             </div>
           </div>
         </div>

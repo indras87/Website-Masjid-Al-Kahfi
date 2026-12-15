@@ -27,11 +27,13 @@ function aladhanPathToday(): string {
   return `${dd}-${mm}-${d.getFullYear()}`;
 }
 
-export function usePrayerTimes(): {
+/** `gps: false` → selalu koordinat masjid (mis. layar TV), bukan lokasi perangkat. */
+export function usePrayerTimes(opts: { gps?: boolean } = {}): {
   times: PrayerTimes;
   loading: boolean;
   source: PrayerSource;
 } {
+  const useGps = opts.gps !== false;
   const [times, setTimes] = useState<PrayerTimes>(FALLBACK_PRAYERS);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState<PrayerSource>("default");
@@ -78,7 +80,7 @@ export function usePrayerTimes(): {
       }
     };
 
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
+    if (!useGps || typeof navigator === "undefined" || !navigator.geolocation) {
       load(MASJID_COORDS.lat, MASJID_COORDS.lng, "default");
       return () => {
         cancelled = true;
@@ -94,7 +96,7 @@ export function usePrayerTimes(): {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [useGps]);
 
   return { times, loading, source };
 }

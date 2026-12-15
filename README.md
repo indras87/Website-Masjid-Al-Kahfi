@@ -22,6 +22,7 @@ Antarmuka dirancang modern, responsif, dan interaktif untuk memberikan pengalama
 - [Setup Project](#setup-project)
 - [Menjalankan Aplikasi](#menjalankan-aplikasi)
 - [Testing](#testing)
+- [Mode TV](#mode-tv)
 - [Diagram Alur](#diagram-alur)
 
 ---
@@ -89,13 +90,14 @@ website_masjid_alkahfi/
 │   ├── (site)/                  # Route group halaman publik (tanpa layout admin)
 │   │   ├── beranda/             # /beranda — halaman utama
 │   │   ├── tentang/             # /tentang — profil, visi-misi, sejarah, pengurus
-│   │   ├── jadwal-sholat/       # /jadwal-sholat — jadwal harian + tab jadwal sebulan & imsakiyah
+│   │   ├── jadwal-sholat/       # /jadwal-sholat — jadwal harian, hitung mundur adzan/iqomah, tab sebulan & imsakiyah
 │   │   ├── kegiatan/            # /kegiatan — agenda kajian & kegiatan
 │   │   ├── berita/              # /berita + /berita/[slug] — daftar & detail berita (galeri pelengkap, _fallback.ts)
 │   │   ├── galeri/              # /galeri — galeri foto (lightbox dengan judul/keterangan)
 │   │   ├── kontak/              # /kontak — info kontak & peta
 │   │   ├── donasi/              # /donasi — info rekening & QRIS
 │   │   └── layout.tsx           # Layout publik (header, footer, theme)
+│   ├── tv/                      # /tv — Mode TV masjid (layar penuh, tanpa navbar/footer)
 │   ├── admin/                   # Area CMS
 │   │   ├── login/               # /admin/login — halaman login
 │   │   ├── components/          # Komponen admin (Sidebar, ImageUpload)
@@ -187,10 +189,11 @@ website_masjid_alkahfi/
 
 - **Beranda** — ringkasan konten utama, running text pengumuman, highlight kegiatan & berita.
 - **Tentang** — profil masjid, visi & misi, sejarah, struktur kepengurusan DKM (berjenjang: Pembina → Penasehat → Pimpinan → Idarah/Imarah/Riayah).
-- **Jadwal Sholat** — jadwal harian berbasis koordinat masjid (API Aladhan, metode Kemenag RI) dengan fallback statis bila offline, tanggal Masehi + Hijriah (kalender Umm al-Qura), serta bagian **Jadwal Lengkap** dengan dua tab: **Sebulan** (pilih bulan, Imsak–Isya per hari, hari ini disorot) dan **Imsakiyah Ramadhan** (pilih tahun Hijriah). Keduanya bisa diunduh sebagai Excel (.xlsx) satu halaman A4 dan dicetak lewat dialog cetak browser. Bila jadwal gagal dimuat, ditampilkan pesan error + "Coba lagi" (bukan jadwal palsu).
+- **Jadwal Sholat** — jadwal harian berbasis koordinat masjid (API Aladhan, metode Kemenag RI) dengan fallback statis bila offline, tanggal Masehi + Hijriah (kalender Umm al-Qura), serta bagian **Jadwal Lengkap** dengan dua tab: **Sebulan** (pilih bulan, Imsak–Isya per hari, hari ini disorot) dan **Imsakiyah Ramadhan** (pilih tahun Hijriah). Keduanya bisa diunduh sebagai Excel (.xlsx) satu halaman A4 dan dicetak lewat dialog cetak browser. Bila jadwal gagal dimuat, ditampilkan pesan error + "Coba lagi" (bukan jadwal palsu). Kartu "Hitung Mundur" menghitung mundur sungguhan ke adzan/iqomah berikutnya (jeda iqomah dari `IQOMAH_MINUTES` di `lib/prayer-times.ts`).
 - **Kegiatan** — agenda kajian/kegiatan berkategorisasi (Harian, Jum'at, Hari Besar) beserta ustadz, waktu, dan status.
 - **Berita** — daftar berita terurut terbaru + halaman detail via slug, dengan galeri dokumentasi (maks. 4 gambar pelengkap) dan pratinjau gambar yang bisa berpindah (tombol, panah keyboard, geser jari).
 - **Galeri** — grid foto dengan judul/keterangan dan lightbox (navigasi panah, penanda posisi, judul foto).
+- **Mode TV (`/tv`)** — layar penuh untuk TV/monitor masjid: jam besar, tanggal Masehi + Hijriah, hitung mundur adzan → iqomah → layar "sholat sedang berlangsung" (Jum'at: "Khutbah Jum'at"), 6 waktu sholat, slide kegiatan & campaign aktif, dan running text. Lihat [Mode TV](#mode-tv).
 - **Kontak** — alamat, hotline, email, jam operasional, dan peta Google Maps.
 - **Donasi** — informasi rekening bank dan QRIS.
 
@@ -355,13 +358,29 @@ test/
 ├── api/                       # test route handler per entitas (berita, galeri, users, ...)
 ├── helpers/                   # db.ts, request.ts, register-mocks.ts, setup-db.ts, test-db-url.ts
 └── lib/
-    ├── prayer-times.test.ts   # parsing & format jadwal, Hijriah, jadwal bulanan/imsakiyah
+    ├── prayer-times.test.ts   # parsing & format jadwal, Hijriah, jadwal bulanan/imsakiyah, fase Mode TV
     ├── url-gambar.test.ts     # validasi URL gambar
     ├── slug.test.ts           # generator slug
     └── cms/settings.test.ts   # default pengaturan situs
 ```
 
 Pendekatan: modul yang dites (mis. `lib/prayer-times.ts`) sengaja dibuat **pure function** tanpa dependensi React/browser/DB agar mudah diuji secara terisolasi. Linting tambahan bisa dijalankan dengan `npm run lint`.
+
+---
+
+## Mode TV
+
+Halaman `/tv` dirancang untuk TV/monitor di dalam masjid (landscape 16:9, tanpa scroll, teks besar). Jadwal selalu memakai koordinat masjid (bukan GPS perangkat). Konfigurasi di `lib/prayer-times.ts`: `IQOMAH_MINUTES` (jeda adzan → iqomah per waktu sholat), `SHOLAT_MINUTES`, `JUMAT_MINUTES`, dan `HIJRI_OFFSET_DAYS` (geser tanggal Hijriah ±1 hari sesuai sidang isbat).
+
+**Panduan pemasangan**
+1. **Perangkat:** mini PC / STB Android / laptop dengan Chrome. Smart TV bawaan sering memakai browser lama — uji dulu.
+2. **Jam & zona waktu perangkat wajib benar:** `Asia/Jakarta (WIB)` dengan sinkron waktu otomatis (NTP). Hitung mundur memakai jam perangkat.
+3. Buka `https://<domain>/tv`, klik **Layar penuh** — atau jalankan Chrome mode kiosk: `chrome --kiosk https://<domain>/tv`.
+4. Matikan sleep/screensaver di pengaturan perangkat (wake lock browser hanya membantu, tidak menjamin).
+5. Perangkat **jangan login admin** di browser TV.
+6. Internet putus: jam dan hitung mundur tetap jalan memakai jadwal yang sudah termuat (cache `localStorage` hari itu); slide dan running text berhenti diperbarui.
+
+Halaman memuat ulang sendiri tiap 00:05 (jadwal hari baru) dan memperbarui slide/running text tiap 10 menit.
 
 ---
 

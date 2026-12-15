@@ -15,6 +15,8 @@ import {
   hijriParts,
   tahunRamadhan,
   tanggalKeDate,
+  computeTvPhase,
+  formatCountdown,
 } from '../../lib/prayer-times';
 
 test('MASJID_COORDS is Cikoneng', () => {
@@ -141,4 +143,44 @@ test('tahunRamadhan: sebelum & saat Ramadhan -> tahun ini, sesudahnya -> tahun d
 
 test('tanggalKeDate tidak bergeser hari', () => {
   assert.equal(tanggalKeDate('2027-02-08').toISOString(), '2027-02-08T05:00:00.000Z');
+});
+
+// === Mode TV & hitung mundur iqomah (PLAN-TVM) ===
+
+const T = { subuh: '04:00', terbit: '05:20', dzuhur: '11:40', ashar: '15:00', maghrib: '17:50', isya: '19:05' };
+// 1 Des 2026 = Selasa, 4 Des 2026 = Jum'at. Konstruktor lokal agar tidak tergantung TZ mesin.
+const selasa = (h: number, m: number, s = 0) => new Date(2026, 11, 1, h, m, s);
+const jumat = (h: number, m: number, s = 0) => new Date(2026, 11, 4, h, m, s);
+
+test('computeTvPhase: 30 detik sebelum adzan Dzuhur -> menunggu', () => {
+  assert.deepEqual(computeTvPhase(T, selasa(11, 39, 30)), { kind: 'menunggu', name: 'Dzuhur', key: 'dzuhur', secondsLeft: 30 });
+});
+test('computeTvPhase: tepat adzan -> iqomah 10 menit', () => {
+  assert.deepEqual(computeTvPhase(T, selasa(11, 40, 0)), { kind: 'iqomah', name: 'Dzuhur', key: 'dzuhur', secondsLeft: 600 });
+});
+test('computeTvPhase: 1 detik sebelum iqomah', () => {
+  assert.equal(computeTvPhase(T, selasa(11, 49, 59)).secondsLeft, 1);
+});
+test('computeTvPhase: tepat iqomah -> sholat 10 menit', () => {
+  assert.deepEqual(computeTvPhase(T, selasa(11, 50, 0)), { kind: 'sholat', name: 'Dzuhur', key: 'dzuhur', secondsLeft: 600 });
+});
+test('computeTvPhase: setelah sholat -> menunggu Ashar', () => {
+  assert.deepEqual(computeTvPhase(T, selasa(12, 0, 0)), { kind: 'menunggu', name: 'Ashar', key: 'ashar', secondsLeft: 3 * 3600 });
+});
+test('computeTvPhase: Maghrib iqomah 7 menit', () => {
+  assert.deepEqual(computeTvPhase(T, selasa(17, 56, 0)), { kind: 'iqomah', name: 'Maghrib', key: 'maghrib', secondsLeft: 60 });
+});
+test("computeTvPhase: Jum'at saat Dzuhur -> jumat 45 menit", () => {
+  assert.deepEqual(computeTvPhase(T, jumat(11, 45, 0)), { kind: 'jumat', name: "Jum'at", key: 'dzuhur', secondsLeft: 40 * 60 });
+});
+test("computeTvPhase: Jum'at setelah 45 menit -> menunggu Ashar", () => {
+  assert.equal(computeTvPhase(T, jumat(12, 25, 0)).kind, 'menunggu');
+});
+test('computeTvPhase: setelah Isya -> menunggu Subuh besok', () => {
+  assert.deepEqual(computeTvPhase(T, selasa(22, 0, 0)), { kind: 'menunggu', name: 'Subuh', key: 'subuh', secondsLeft: 6 * 3600 });
+});
+test('formatCountdown', () => {
+  assert.equal(formatCountdown(3725), '01:02:05');
+  assert.equal(formatCountdown(65), '01:05');
+  assert.equal(formatCountdown(-5), '00:00');
 });
