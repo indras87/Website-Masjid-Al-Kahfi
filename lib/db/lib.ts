@@ -162,7 +162,7 @@ const DEFAULT_FASILITAS = [
 const DEFAULT_KONTAK = [
   {
     alamat: "Jl. Cikoneng No.15, Bojongsoang, Kab. Bandung 40288",
-    hotline: "+62 812-3456-7890",
+    hotline: "+62 851-5862-2343",
     email: "alkahfi.cikoneng@gmail.com",
     jamOperasional: "Setiap Hari: 08:00 - 20:00 WIB (Bada Isya)",
     googleMapsUrl:

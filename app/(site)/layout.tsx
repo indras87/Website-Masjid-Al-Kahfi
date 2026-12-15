@@ -1,4 +1,6 @@
 import { AppShell } from "@/components/app-shell";
+import { JsonLd } from "@/components/json-ld";
+import { mosqueJsonLd } from "@/lib/seo/jsonld";
 
 /** Layout grup rute publik yang membungkus halaman dengan AppShell (navbar & footer). */
 export default function SiteLayout({
@@ -6,5 +8,10 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AppShell>{children}</AppShell>;
+  return (
+    <>
+      <JsonLd data={mosqueJsonLd()} />
+      <AppShell>{children}</AppShell>
+    </>
+  );
 }
