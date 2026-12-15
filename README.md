@@ -131,7 +131,8 @@ website_masjid_alkahfi/
 │   └── rich-text-editor.tsx     # Wrapper Tiptap untuk konten berita
 ├── hooks/                       # React custom hooks
 │   ├── use-mobile.ts            # Deteksi viewport mobile
-│   └── use-prayer-times.ts      # Fetch & cache jadwal sholat
+│   ├── use-prayer-times.ts      # Jadwal sholat (default masjid; `gps: true` hanya beranda)
+│   └── use-wilayah.ts           # Nama wilayah dari koordinat GPS (cache 30 hari)
 ├── lib/                         # Logika aplikasi (non-UI)
 │   ├── db/
 │   │   ├── schema.ts            # Definisi seluruh tabel Drizzle
@@ -144,6 +145,7 @@ website_masjid_alkahfi/
 │   ├── dashboard.ts             # Query statistik & aktivitas dashboard
 │   ├── prayer-times.ts          # Helper jadwal sholat, Hijriah, jadwal bulanan (Aladhan API)
 │   ├── jadwal-excel.ts          # Pembuat file .xlsx jadwal (A4 satu halaman)
+│   ├── wilayah.ts               # Nama wilayah dari koordinat (URL Nominatim, pemformat, kunci cache)
 │   ├── url-gambar.ts            # isUrlGambar: validasi URL gambar (http(s) atau /uploads/)
 │   ├── quran-surahs.ts          # Daftar surah Al-Qur'an
 │   ├── image-compress.ts        # Kompresi gambar sisi klien
@@ -189,7 +191,7 @@ website_masjid_alkahfi/
 
 - **Beranda** — ringkasan konten utama, running text pengumuman, highlight kegiatan & berita.
 - **Tentang** — profil masjid, visi & misi, sejarah, struktur kepengurusan DKM (berjenjang: Pembina → Penasehat → Pimpinan → Idarah/Imarah/Riayah).
-- **Jadwal Sholat** — jadwal harian berbasis koordinat masjid (API Aladhan, metode Kemenag RI) dengan fallback statis bila offline, tanggal Masehi + Hijriah (kalender Umm al-Qura), serta bagian **Jadwal Lengkap** dengan dua tab: **Sebulan** (pilih bulan, Imsak–Isya per hari, hari ini disorot) dan **Imsakiyah Ramadhan** (pilih tahun Hijriah). Keduanya bisa diunduh sebagai Excel (.xlsx) satu halaman A4 dan dicetak lewat dialog cetak browser. Bila jadwal gagal dimuat, ditampilkan pesan error + "Coba lagi" (bukan jadwal palsu). Kartu "Hitung Mundur" menghitung mundur sungguhan ke adzan/iqomah berikutnya (jeda iqomah dari `IQOMAH_MINUTES` di `lib/prayer-times.ts`).
+- **Jadwal Sholat** — jadwal harian berbasis koordinat masjid (API Aladhan, metode Kemenag RI) dengan fallback statis bila offline. Halaman `/jadwal-sholat` dan `/tv` **selalu** memakai koordinat masjid; hanya **beranda** yang meminta izin GPS (jadwal masjid tampil dulu, diganti jadwal lokasi pengunjung bila izin diberikan, dengan nama wilayah "Desa/Kelurahan, Kecamatan" dari Nominatim/OpenStreetMap). Halaman jadwal juga menampilkan tanggal Masehi + Hijriah (kalender Umm al-Qura), serta bagian **Jadwal Lengkap** dengan dua tab: **Sebulan** (pilih bulan, Imsak–Isya per hari, hari ini disorot) dan **Imsakiyah Ramadhan** (pilih tahun Hijriah). Keduanya bisa diunduh sebagai Excel (.xlsx) satu halaman A4 dan dicetak lewat dialog cetak browser. Bila jadwal gagal dimuat, ditampilkan pesan error + "Coba lagi" (bukan jadwal palsu). Kartu "Hitung Mundur" menghitung mundur sungguhan ke adzan/iqomah berikutnya (jeda iqomah dari `IQOMAH_MINUTES` di `lib/prayer-times.ts`).
 - **Kegiatan** — agenda kajian/kegiatan berkategorisasi (Harian, Jum'at, Hari Besar) beserta ustadz, waktu, dan status.
 - **Berita** — daftar berita terurut terbaru + halaman detail via slug, dengan galeri dokumentasi (maks. 4 gambar pelengkap) dan pratinjau gambar yang bisa berpindah (tombol, panah keyboard, geser jari).
 - **Galeri** — grid foto dengan judul/keterangan dan lightbox (navigasi panah, penanda posisi, judul foto).
@@ -360,6 +362,7 @@ test/
 └── lib/
     ├── prayer-times.test.ts   # parsing & format jadwal, Hijriah, jadwal bulanan/imsakiyah, fase Mode TV
     ├── url-gambar.test.ts     # validasi URL gambar
+    ├── wilayah.test.ts        # nama wilayah dari respons Nominatim
     ├── slug.test.ts           # generator slug
     └── cms/settings.test.ts   # default pengaturan situs
 ```

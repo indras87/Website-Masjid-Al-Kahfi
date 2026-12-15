@@ -287,23 +287,40 @@ flowchart LR
 
 ## 10. Alur Jadwal Sholat
 
-Jadwal harian berbasis koordinat masjid via API Aladhan (metode Kemenag RI), dengan cache & fallback.
+Jadwal harian via API Aladhan (metode Kemenag RI), dengan cache harian & fallback. **Default selalu koordinat masjid** (lat -6.9856, lng 107.6589). **Hanya beranda** (`usePrayerTimes({ gps: true })`) yang meminta izin GPS; `/jadwal-sholat` dan `/tv` tidak pernah.
 
 ```mermaid
 flowchart TD
-    Page(["/jadwal-sholat"]) --> Hook["use-prayer-times.ts"]
-    Hook --> Cache{Ada cache lokal?}
-    Cache -->|Ya| ShowCache["Tampilkan dari cache"]
-    Cache -->|Tidak / kedaluwarsa| GPS{GPS/lokasi?}
-    GPS -->|Tidak| Coords["Koordinat default masjid<br/>lat -6.9856, lng 107.6589"]
-    GPS -->|Ya| Coords
-    Coords --> Req["GET api.aladhan.com<br/>method=20 (Kemenag RI)"]
+    Page(["Halaman"]) --> Hook["use-prayer-times.ts"]
+    Hook --> Masjid["ambilJadwal(koordinat masjid)"]
+    Masjid --> Cache{Ada cache hari ini?}
+    Cache -->|Ya| Show["Tampilkan jadwal masjid"]
+    Cache -->|Tidak| Req["GET api.aladhan.com<br/>method=20 (Kemenag RI)"]
     Req --> Ok{Berhasil?}
-    Ok -->|Ya| Parse["extractHHMM → PrayerTimes"]
-    Parse --> Save["Simpan cache"]
-    Save --> Show["Tampilkan jadwal"]
-    Ok -->|Tidak / timeout| Fallback["FALLBACK_PRAYERS<br/>(statis)"]
-    Fallback --> Show
+    Ok -->|Ya| Save["Simpan cache"] --> Show
+    Ok -->|Tidak| Fallback["FALLBACK_PRAYERS (statis)"] --> Show
+    Hook --> Beranda{"gps: true?<br/>(hanya beranda)"}
+    Beranda -->|Tidak| Selesai(["Selesai"])
+    Beranda -->|Ya| Prompt["getCurrentPosition<br/>(prompt izin otomatis)"]
+    Prompt -->|Ditolak / gagal| Tetap["Tetap jadwal masjid"]
+    Prompt -->|Diizinkan| GpsJadwal["ambilJadwal(koordinat GPS)"]
+    GpsJadwal -->|Berhasil| Ganti["Ganti ke jadwal lokasi pengunjung<br/>source = gps"]
+    GpsJadwal -->|Gagal| Tetap
+```
+
+### 10.0 Nama wilayah di beranda (GPS)
+
+Saat `source = gps`, judul widget jadwal menampilkan "Desa/Kelurahan, Kecamatan" dari reverse geocoding Nominatim. Koordinat dibulatkan 3 desimal (±110 m) sebelum dikirim, dan hasilnya di-cache 30 hari di `localStorage`.
+
+```mermaid
+flowchart TD
+    Gps(["source = gps"]) --> UW["use-wilayah.ts"]
+    UW --> C{"Cache wilayah:lat,lng<br/>(TTL 30 hari)?"}
+    C -->|Ya| T["Tampilkan nama wilayah"]
+    C -->|Tidak| N["GET nominatim.openstreetmap.org/reverse<br/>accept-language=id"]
+    N --> F["formatWilayah(address)<br/>desa/kelurahan + kecamatan"]
+    F -->|Ada| S["Simpan cache"] --> T
+    F -->|Kosong / gagal| L["Teks cadangan: 'Lokasi Anda'"]
 ```
 
 ### 10.1 Jadwal Sebulan & Imsakiyah (tab "Jadwal Lengkap")

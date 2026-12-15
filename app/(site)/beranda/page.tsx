@@ -9,6 +9,7 @@ import MasjidNightAnimation, {
 } from "@/components/masjid-night-animation";
 import { Moon, Sun } from "lucide-react";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
+import { useWilayah } from "@/hooks/use-wilayah";
 import { computeNextPrayer, computeCurrentPrayer } from "@/lib/prayer-times";
 import {
   HeartPulse,
@@ -270,7 +271,9 @@ const iconMap: Record<string, any> = {
 
 /** Halaman beranda publik yang menampilkan hero, jadwal sholat, program, dan galeri masjid. */
 export default function BerandaPage() {
-  const { times, loading } = usePrayerTimes();
+  // Hanya beranda yang meminta GPS: jadwal masjid tampil dulu, diganti jadwal lokasi pengunjung bila izin diberikan.
+  const { times, loading, source, coords } = usePrayerTimes({ gps: true });
+  const { wilayah, loading: wilayahLoading } = useWilayah(source === "gps" ? coords : null);
   const [activitiesData, setActivitiesData] = useState<any[]>([]);
   const [newsData, setNewsData] = useState<any[]>([]);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
@@ -493,7 +496,13 @@ export default function BerandaPage() {
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping"></span>
               <span className="text-xs font-semibold uppercase tracking-wider text-gold-300">
-                Jadwal Sholat (Cikoneng & Sekitarnya)
+                {source === "gps" ? (
+                  <>
+                    Jadwal Sholat · {wilayahLoading ? <Skeleton inline className="h-3 w-28 align-middle" /> : (wilayah ?? "Lokasi Anda")}
+                  </>
+                ) : (
+                  "Jadwal Sholat (Cikoneng & Sekitarnya)"
+                )}
               </span>
             </div>
             <span className="text-xs font-mono bg-emerald-900 px-3 py-1 rounded text-gold-300">

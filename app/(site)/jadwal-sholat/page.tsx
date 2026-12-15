@@ -10,7 +10,7 @@ import { JadwalImsakiyahView } from "@/components/jadwal-imsakiyah-view";
 
 /** Halaman jadwal sholat real-time dengan highlight sholat aktif dan hitung mundur adzan/iqomah. */
 export default function JadwalSholatPage() {
-  const { times, loading, source } = usePrayerTimes();
+  const { times, loading } = usePrayerTimes(); // selalu koordinat masjid (tanpa GPS)
   const [mode, setMode] = useState<"bulanan" | "imsakiyah">("bulanan");
   const [now, setNow] = useState<Date | null>(null); // null sampai mount → hindari hydration mismatch
 
@@ -44,7 +44,7 @@ export default function JadwalSholatPage() {
             {hijri ? " · " + hijri : ""}
           </p>
           <span className="inline-block mt-3 bg-emerald-900 text-gold-300 px-3 py-1.5 rounded-full text-xs font-mono border border-gold-500/30">
-            Sumber: {source === "gps" ? "Lokasi Anda (GPS)" : "Lokasi Masjid (Cikoneng)"}
+            Lokasi: Masjid Al-Kahfi (Cikoneng)
           </span>
         </div>
       </div>
