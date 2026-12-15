@@ -39,7 +39,8 @@ export async function POST(request: Request) {
     if (!actor) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await request.json();
-    const { title, tag, author, img, desc: description, date, content, galeri } = body;
+    const { tag, author, img, desc: description, date, content, galeri } = body;
+    const title = String(body.title ?? '').trim();
 
     if (!title || !description) {
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 });

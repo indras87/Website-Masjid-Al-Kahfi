@@ -66,6 +66,13 @@ test('POST /api/berita valid -> 201 with unique slug', async () => {
   assert.equal(body.title, 'Kajian Akbar');
 });
 
+test('POST /api/berita judul berspasi -> disimpan ter-trim, spasi saja -> 400', async () => {
+  const { body } = await call(POST, { method: 'POST', body: { ...validBody, title: '  Kajian Akbar   ' } });
+  assert.equal(body.title, 'Kajian Akbar');
+  const { status } = await call(POST, { method: 'POST', body: { ...validBody, title: '   ' } });
+  assert.equal(status, 400);
+});
+
 test('POST /api/berita duplicate title -> slug suffixed -2', async () => {
   await call(POST, { method: 'POST', body: validBody });
   const { body: second } = await call(POST, { method: 'POST', body: validBody });

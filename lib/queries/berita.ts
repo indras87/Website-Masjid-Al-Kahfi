@@ -35,7 +35,7 @@ export const getBeritaDetail = cache(async (idOrSlug: string) => {
   const enriched = await withActorNames(result);
   const item = enriched[0];
   const slug = item.slug || generateSlug(item.title, item.id);
-  return { ...item, slug };
+  return { ...item, title: item.title.trim(), slug }; // data lama bisa berakhiran spasi
 });
 
 export async function getBeritaSitemapEntries(): Promise<{ slug: string; updatedAt: Date }[]> {
@@ -49,7 +49,7 @@ export async function getBeritaSitemapEntries(): Promise<{ slug: string; updated
 export async function getLatestBeritaForFeed(limit: number) {
   const rows = await db.select().from(berita).orderBy(desc(berita.createdAt)).limit(limit);
   return rows.map((row) => ({
-    title: row.title,
+    title: row.title.trim(),
     slug: row.slug ?? generateSlug(row.title, row.id),
     desc: row.desc,
     createdAt: row.createdAt,

@@ -34,6 +34,12 @@ test('getBeritaDetail: slug ada → objek dengan slug, tidak ada → null', asyn
   assert.equal(await getBeritaDetail('penyaluran-sembako-rutin-bulanan-janda-lansia-dhuafa'), null);
 });
 
+test('getBeritaDetail: judul berakhiran spasi di-trim', async () => {
+  await db.insert(berita).values({ tag: 'Sosial', author: 'Admin', date: '1 Desember 2026', img: '/uploads/a.webp', desc: 'Ringkas', title: '  Judul Berspasi   ', slug: 'judul-berspasi' });
+  const d: any = await getBeritaDetail('judul-berspasi');
+  assert.equal(d.title, 'Judul Berspasi');
+});
+
 test('getCampaignDetail: publik vs draft vs admin', async () => {
   const pub: any = await getCampaignDetail('renovasi', false);
   assert.equal(pub.campaign.judul, 'Renovasi');

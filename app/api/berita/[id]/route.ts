@@ -43,7 +43,8 @@ export async function PUT(
 
     const { id } = await params;
     const body = await request.json();
-    const { title, tag, author, img, desc: description, content, galeri } = body;
+    const { tag, author, img, desc: description, content, galeri } = body;
+    const title = String(body.title ?? '').trim();
 
     const numericId = parseInt(id, 10);
     if (isNaN(numericId)) {
