@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { berita } from '@/lib/db/schema';
 import { eq, like, and, ne } from 'drizzle-orm';
-import { generateSlug, slugify, uniqueSlug } from '@/lib/slug';
-import { withActorNames, getActor } from '@/lib/audit';
+import { slugify, uniqueSlug } from '@/lib/slug';
+import { getActor } from '@/lib/audit';
+import { getBeritaDetail } from '@/lib/queries/berita';
 import { isUrlGambar } from '@/lib/url-gambar';
 
 /**
@@ -18,45 +19,17 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const result = await resolveBerita(id);
+    const item = await getBeritaDetail(id);
 
-    if (result.length === 0) {
+    if (!item) {
       return NextResponse.json({ error: 'Berita not found' }, { status: 404 });
     }
 
-    const enriched = await withActorNames(result);
-    const item = enriched[0];
-    const slug = item.slug || generateSlug(item.title, item.id);
-
-    return NextResponse.json({ ...item, slug });
+    return NextResponse.json(item);
   } catch (error: any) {
     console.error('Error fetching berita:', error);
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
   }
-}
-
-/**
- * Mencari satu baris berita dari nilai route. Mencoba numeric id lebih dulu,
- * lalu slug eksak, lalu slug bentuk lama yang berakhiran `-id`.
- */
-async function resolveBerita(id: string) {
-  const numericId = parseInt(id, 10);
-  if (!isNaN(numericId) && String(numericId) === id) {
-    return db.select().from(berita).where(eq(berita.id, numericId)).limit(1);
-  }
-
-  // slug eksak
-  const bySlug = await db.select().from(berita).where(eq(berita.slug, id)).limit(1);
-  if (bySlug.length > 0) return bySlug;
-
-  // kompatibilitas slug lama: "judul-123"
-  const trailing = id.match(/-(\d+)$/);
-  if (trailing) {
-    const oldId = parseInt(trailing[1], 10);
-    return db.select().from(berita).where(eq(berita.id, oldId)).limit(1);
-  }
-
-  return [];
 }
 
 /** Memperbarui data berita berdasarkan ID (PUT). */

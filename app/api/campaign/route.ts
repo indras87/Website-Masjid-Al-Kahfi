@@ -1,41 +1,19 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { campaign, campaignDonasi, campaignUpdate, campaignStatusEnum } from "@/lib/db/schema";
+import { campaign, campaignDonasi } from "@/lib/db/schema";
 import { desc, eq, and, sql, inArray } from "drizzle-orm";
 import { computeUniqueSlug } from "@/lib/slug";
 import { withActorNames, getActor } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-
-/** Hitung progres campaign: terkumpul dari donasi terverifikasi. */
-async function getCampaignProgress(campaignId: number) {
-  const rows = await db
-    .select({
-      total: sql<string | null>`coalesce(sum(${campaignDonasi.nominal}), 0)`,
-      jumlah: sql<number>`count(*)`,
-    })
-    .from(campaignDonasi)
-    .where(
-      and(
-        eq(campaignDonasi.campaignId, campaignId),
-        eq(campaignDonasi.status, "terverifikasi")
-      )
-    );
-  const terkumpul = parseInt(rows[0]?.total ?? "0", 10) || 0;
-  const jumlahDonatur = Number(rows[0]?.jumlah ?? 0);
-  return { terkumpul, jumlahDonatur };
-}
-
-/** Persentase progress untuk TAMPILAN bar. */
-function withPersentase(target: number, terkumpul: number) {
-  return target > 0 ? Math.min(100, Math.round((terkumpul / target) * 100)) : 0;
-}
+import {
+  getCampaignProgress,
+  withPersentase,
+  PUBLIK_STATUS,
+  getCampaignDetail,
+} from "@/lib/queries/campaign";
 
 export const dynamic = "force-dynamic";
-
-// Status yang boleh tayang di publik (abaikan session admin di halaman publik).
-// draft & dibatalkan disembunyikan total; tercapai/berakhir tetap tampil sebagai arsip.
-const PUBLIK_STATUS = ["aktif", "tercapai", "berakhir"] as const;
 
 /** GET dual-mode: publik → list aktif/tercapai + filter kategori; admin → semua. */
 export async function GET(request: Request) {
@@ -50,69 +28,11 @@ export async function GET(request: Request) {
 
     // Detail campaign by slug
     if (slug) {
-      const rows = await db
-        .select()
-        .from(campaign)
-        .where(eq(campaign.slug, slug))
-        .limit(1);
-
-      if (!rows[0]) {
+      const detail = await getCampaignDetail(slug, isAdmin);
+      if (!detail) {
         return NextResponse.json({ error: "Campaign tidak ditemukan" }, { status: 404 });
       }
-
-      const c = rows[0];
-
-      // Publik hanya boleh akses status tayang; admin (login) tetap bisa preview
-      if (!isAdmin && !PUBLIK_STATUS.includes(c.status as (typeof PUBLIK_STATUS)[number])) {
-        return NextResponse.json({ error: "Campaign tidak ditemukan" }, { status: 404 });
-      }
-
-      // Hitung progress
-      const { terkumpul, jumlahDonatur } = await getCampaignProgress(c.id);
-      const persentase = withPersentase(c.targetNominal, terkumpul);
-
-      // Ambil updates (terbaru di atas)
-      const updates = await db
-        .select()
-        .from(campaignUpdate)
-        .where(eq(campaignUpdate.campaignId, c.id))
-        .orderBy(desc(campaignUpdate.createdAt));
-
-      // Ambil donatur terverifikasi untuk wall publik (masking anonim).
-      // Wall selalu tampil terverifikasi tanpa peduli session; admin lihat donasi mentah via /api/campaign-donasi.
-      const donatur = await db
-            .select({
-              id: campaignDonasi.id,
-              namaDonatur: campaignDonasi.namaDonatur,
-              anonim: campaignDonasi.anonim,
-              pesan: campaignDonasi.pesan,
-              nominal: campaignDonasi.nominal,
-              createdAt: campaignDonasi.createdAt,
-            })
-            .from(campaignDonasi)
-            .where(
-              and(
-                eq(campaignDonasi.campaignId, c.id),
-                eq(campaignDonasi.status, "terverifikasi")
-              )
-            )
-            .orderBy(desc(campaignDonasi.createdAt))
-            .limit(50);
-
-      // Masking untuk publik
-      const donaturMasked = donatur.map((d) => ({
-        namaTampilan: d.anonim ? "Hamba Allah" : d.namaDonatur,
-        pesan: d.pesan,
-        nominal: d.nominal,
-        createdAt: d.createdAt,
-      }));
-
-      return NextResponse.json({
-        campaign: c,
-        progres: { terkumpul, jumlahDonatur, persentase },
-        updates: await withActorNames(updates),
-        donatur: donaturMasked,
-      });
+      return NextResponse.json(detail);
     }
 
     // List campaign
